@@ -1137,14 +1137,14 @@
           <section class="section">
             <div class="field">
               <div class="label-row">
-                <label class="label" for="f-name"><span class="label-num">01</span>이름</label>
+                <label class="label" for="f-name">이름</label>
               </div>
               <select id="f-name" required></select>
             </div>
 
             <div class="field">
               <div class="label-row">
-                <label class="label" for="f-fav-food"><span class="label-num">02</span>선호 음식</label>
+                <label class="label" for="f-fav-food">선호 음식</label>
               </div>
               <input type="text" id="f-fav-food" placeholder="예: 한우, 일식, 파스타" required />
               <p class="helper" style="color:#B45309;">줄임말 없이 정확한 풀네임으로 적어 주세요 (띄어쓰기 무관 인식)</p>
@@ -1152,7 +1152,7 @@
 
             <div class="field">
               <div class="label-row">
-                <label class="label" for="f-fav-drink"><span class="label-num">03</span>선호 스타벅스 음료</label>
+                <label class="label" for="f-fav-drink">선호 스타벅스 음료</label>
               </div>
               <input type="text" id="f-fav-drink" placeholder="예: 아이스 아메리카노" required />
               <p class="helper" style="color:#B45309;">줄임말 금지 — 예: 아아 (X) · 아이스 아메리카노 (O), 띄어쓰기 무관</p>
@@ -1160,14 +1160,14 @@
 
             <div class="field">
               <div class="label-row">
-                <label class="label" for="f-guess"><span class="label-num">04</span>예상 마니또</label>
+                <label class="label" for="f-guess">예상 마니또</label>
               </div>
               <select id="f-guess" required></select>
             </div>
 
             <div class="field">
               <div class="label-row">
-                <span class="label"><span class="label-num">05</span>손편지 수령</span>
+                <span class="label">손편지 수령</span>
               </div>
               <div class="seg-pill" id="seg-gotLetter" data-target="gotLetter" data-idx="0">
                 <div class="seg-thumb"></div>
@@ -1178,7 +1178,7 @@
 
             <div class="field">
               <div class="label-row">
-                <span class="label"><span class="label-num">05-1</span>받은 칭찬 쪽지</span>
+                <span class="label">받은 칭찬 쪽지</span>
               </div>
               <div class="stepper">
                 <button type="button" class="step-btn" id="step-minus" aria-label="감소">−</button>
@@ -1187,14 +1187,6 @@
               </div>
               <input type="hidden" id="f-got-notes" value="0" />
               <p class="helper">상대방의 칭찬 쪽지 점수(장당 1점)에 자동 반영됩니다.</p>
-            </div>
-
-            <div class="field">
-              <div class="label-row">
-                <label class="label" for="f-picked"><span class="label-num">03-1</span>담당 마니또</label>
-              </div>
-              <select id="f-picked" required></select>
-              <p class="helper">선택 시 미션 체크 탭의 삼행시 입력란이 자동 생성됩니다.</p>
             </div>
           </section>
 
@@ -1213,7 +1205,15 @@
 
             <div class="field">
               <div class="label-row">
-                <label class="label" for="f-target-drink"><span class="label-num">06</span>마니또 선호 음료</label>
+                <label class="label" for="f-picked">담당 마니또</label>
+              </div>
+              <select id="f-picked" required></select>
+              <p class="helper">선택 시 아래 이름 삼행시 입력란이 자동 생성됩니다.</p>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label class="label" for="f-target-drink">마니또 선호 음료</label>
                 <span class="pt-chip">2.5점</span>
               </div>
               <input type="text" id="f-target-drink" placeholder="예: 아이스 아메리카노" />
@@ -1222,7 +1222,7 @@
 
             <div class="field">
               <div class="label-row">
-                <label class="label" for="f-target-food"><span class="label-num">07</span>마니또 선호 음식</label>
+                <label class="label" for="f-target-food">마니또 선호 음식</label>
                 <span class="pt-chip">2.5점</span>
               </div>
               <input type="text" id="f-target-food" placeholder="예: 한우, 일식, 파스타" />
@@ -1231,17 +1231,17 @@
 
             <div class="field">
               <div class="label-row">
-                <span class="label"><span class="label-num">08</span>이름 삼행시</span>
+                <span class="label">이름 삼행시</span>
                 <span class="pt-chip">5점</span>
               </div>
               <div id="acrostic-container" class="acrostic-box">
-                <div class="acrostic-empty">내 프로필에서 <b>담당 마니또</b>를 선택하면 자동 생성됩니다.</div>
+                <div class="acrostic-empty">위에서 <b>담당 마니또</b>를 선택하면 자동 생성됩니다.</div>
               </div>
             </div>
 
             <div class="field">
               <div class="label-row">
-                <span class="label"><span class="label-num">09</span>손하트 파파라치</span>
+                <span class="label">손하트 파파라치</span>
                 <span class="pt-chip">10점</span>
               </div>
               <label class="upload-box" for="f-photo">
@@ -1257,7 +1257,7 @@
 
             <div class="field">
               <div class="label-row">
-                <span class="label"><span class="label-num">10</span>손편지 전달</span>
+                <span class="label">손편지 전달</span>
                 <span class="pt-chip">10점</span>
               </div>
               <div class="seg-pill" id="seg-gaveLetter" data-target="gaveLetter" data-idx="0">
@@ -1269,7 +1269,7 @@
 
             <div class="field">
               <div class="label-row">
-                <span class="label"><span class="label-num">11</span>칭찬 쪽지</span>
+                <span class="label">칭찬 쪽지</span>
                 <span class="pt-chip">장당 1점</span>
               </div>
               <div class="acrostic-empty">상대방이 입력한 수령 장수 기준으로 공개 후 자동 합산됩니다.</div>
@@ -2138,7 +2138,6 @@
         if (!$('f-fav-drink').value.trim()) { shakeEl($('f-fav-drink')); return showToast('선호 스타벅스 음료를 입력해 주세요'); }
         if (!$('f-guess').value) { shakeEl($('f-guess')); return showToast('예상 마니또를 선택해 주세요'); }
         if (!formOX.gotLetter) { shakeEl($('seg-gotLetter')); return showToast('손편지 수령 여부를 선택해 주세요'); }
-        if (!$('f-picked').value) { shakeEl($('f-picked')); return showToast('담당 마니또를 선택해 주세요'); }
         setSurveyStep(1);
       });
 
@@ -2210,7 +2209,7 @@
         if (!$('f-fav-drink').value.trim()) { setSurveyStep(0); setTimeout(() => shakeEl($('f-fav-drink')), 150); return showToast('선호 스타벅스 음료를 입력해 주세요'); }
         if (!$('f-guess').value) { setSurveyStep(0); setTimeout(() => shakeEl($('f-guess')), 150); return showToast('예상 마니또를 선택해 주세요'); }
         if (!formOX.gotLetter) { setSurveyStep(0); setTimeout(() => shakeEl($('seg-gotLetter')), 150); return showToast('손편지 수령 여부를 선택해 주세요'); }
-        if (!$('f-picked').value) { setSurveyStep(0); setTimeout(() => shakeEl($('f-picked')), 150); return showToast('담당 마니또를 선택해 주세요'); }
+        if (!$('f-picked').value) { setSurveyStep(1); setTimeout(() => shakeEl($('f-picked')), 150); return showToast('담당 마니또를 선택해 주세요'); }
         if (!formOX.gaveLetter) { shakeEl($('seg-gaveLetter')); return showToast('손편지 전달 여부를 선택해 주세요'); }
 
         const acrostic = Array.from(document.querySelectorAll('.acrostic-input')).map(inp => ({
