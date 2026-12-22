@@ -13,6 +13,28 @@
 
 > **코드를 고친 뒤 다시 배포할 때**는 [새 배포]가 아니라 **[배포] → [배포 관리] → 연필 아이콘 → 버전: 새 버전 → [배포]** 로 해야 웹 앱 URL이 그대로 유지돼요.
 
+## 1-1. Apps Script 자동 배포 (선택)
+`main`에 `Code.gs`가 바뀌어 올라오면 GitHub Actions가 기존 웹 앱 배포에 **새 버전**으로 올려요. URL은 그대로예요.
+처음 한 번만 아래를 설정하면 돼요. 시크릿이 없으면 워크플로는 배포를 건너뛰기만 해요.
+
+1. https://script.google.com/home/usersettings 에서 **Google Apps Script API**를 켜요.
+2. 컴퓨터에 Node.js를 설치하고, 터미널(윈도우는 PowerShell)에서 아래를 실행해 로그인해요.
+   ```
+   npm install -g @google/clasp@2.4.2
+   clasp login
+   ```
+   로그인하면 내 사용자 폴더에 `.clasprc.json` 파일이 생겨요(윈도우: `C:\Users\내이름\.clasprc.json`).
+3. GitHub 저장소 **Settings → Secrets and variables → Actions → New repository secret**에서 3개를 등록해요.
+   | 이름 | 넣을 값 |
+   |---|---|
+   | `CLASPRC_JSON` | `.clasprc.json` 파일 내용 전체 |
+   | `APPS_SCRIPT_ID` | Apps Script 편집기 → 프로젝트 설정 → 스크립트 ID |
+   | `APPS_SCRIPT_DEPLOYMENT_ID` | 배포 → 배포 관리 → 지금 쓰는 웹 앱의 배포 ID |
+4. 저장소 **Actions → Apps Script 배포 → Run workflow**로 한 번 돌려서 초록색으로 끝나는지 확인해요.
+
+> `.clasprc.json`은 내 구글 계정으로 Apps Script를 고칠 수 있는 열쇠예요. 시크릿에만 넣고, 다른 곳에 붙여 넣거나 공유하지 마세요.
+> 워크플로는 웹 앱 설정이 없거나 코드 파일이 `Code.gs` 하나가 아니면 배포하지 않고 멈춰요. 그때는 편집기에서 수동으로 배포해요.
+
 ## 2. GitHub Pages 배포
 - 이 폴더의 `index.html`을 새 레포(예: `bab-works/arskin-manitto-2026`) 루트에 올리고
 - **Settings → Pages → Deploy from a branch (`main` / `/ (root)`)** 켜면 바로 카톡 공유 링크 완성!

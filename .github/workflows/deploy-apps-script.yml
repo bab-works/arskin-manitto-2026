@@ -1,0 +1,88 @@
+# main에 Code.gs가 바뀌어 올라오면, 이미 쓰고 있는 Apps Script 웹 앱 배포에 새 버전으로 올려요.
+# 웹 앱 URL은 그대로 유지돼요. 필요한 값은 모두 GitHub Secrets에서 읽어요(README 참고).
+name: Apps Script 배포
+
+on:
+  push:
+    branches: [main]
+    paths: [Code.gs]
+  workflow_dispatch:
+
+# 두 번 연달아 머지돼도 배포가 겹치지 않게 한 번에 하나씩만 돌려요
+concurrency:
+  group: apps-script-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+      SCRIPT_ID: ${{ secrets.APPS_SCRIPT_ID }}
+      DEPLOYMENT_ID: ${{ secrets.APPS_SCRIPT_DEPLOYMENT_ID }}
+    steps:
+      - name: 시크릿 확인
+        id: check
+        run: |
+          if [ -z "$CLASPRC_JSON" ] || [ -z "$SCRIPT_ID" ] || [ -z "$DEPLOYMENT_ID" ]; then
+            echo "::warning::Apps Script 시크릿 3개가 아직 없어서 배포를 건너뛰어요. README의 자동 배포 설정을 따라 등록해 주세요."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version: 20
+
+      - name: clasp 설치와 로그인 정보 준비
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          npm install -g @google/clasp@2.4.2
+          printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+          chmod 600 "$HOME/.clasprc.json"
+
+      - name: 지금 올라가 있는 스크립트 받아 오기
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          mkdir -p /tmp/gas && cd /tmp/gas
+          jq -n --arg id "$SCRIPT_ID" '{scriptId: $id, rootDir: ".", fileExtension: "gs"}' > .clasp.json
+          clasp pull
+          ls -la
+
+      - name: 안전장치 (웹 앱 설정과 파일 이름 확인)
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          cd /tmp/gas
+          # 매니페스트에 웹 앱 설정이 없으면, 새 버전 배포 때 누구나 접속 설정이 풀릴 수 있어서 멈춰요
+          if ! jq -e '.webapp' appsscript.json > /dev/null; then
+            echo "::error::appsscript.json에 webapp 설정이 없어요. 이번만 Apps Script 편집기에서 수동으로 배포해 주세요."
+            exit 1
+          fi
+          # 서버 쪽 코드 파일이 Code.gs 하나일 때만 바꿔 넣어요. 다른 이름이면 함수가 두 번 정의될 수 있어요
+          files=$(ls *.gs)
+          if [ "$files" != "Code.gs" ]; then
+            echo "::error::Apps Script 프로젝트의 코드 파일이 Code.gs 하나가 아니에요: $files"
+            exit 1
+          fi
+
+      - name: 새 Code.gs 올리고 같은 URL로 새 버전 배포
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          cp "$GITHUB_WORKSPACE/Code.gs" /tmp/gas/Code.gs
+          cd /tmp/gas
+          clasp push --force
+          clasp deploy --deploymentId "$DEPLOYMENT_ID" --description "GitHub ${GITHUB_SHA::7}"
+          clasp deployments | grep -F "$DEPLOYMENT_ID"
+
+      - name: 로그인 정보 지우기
+        if: always()
+        run: rm -f "$HOME/.clasprc.json"
