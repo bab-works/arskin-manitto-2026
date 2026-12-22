@@ -67,42 +67,83 @@
       overflow-x: clip;
     }
 
-    /* Waiting Lock Screen (pure unmasked 3D studio wallpaper v5 + bare purple status text) */
+    /* Locked full-screen mode when waiting view is visible (zero scroll, zero bounce) */
+    html.waiting-locked,
+    body.waiting-locked {
+      overflow: hidden !important;
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100dvh !important;
+      overscroll-behavior: none !important;
+      touch-action: none !important;
+    }
+    body.waiting-locked .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+    }
+    body.waiting-locked .brand-logo {
+      mix-blend-mode: multiply;
+    }
+    body.waiting-locked .ptr-indicator {
+      display: none !important;
+    }
+
+    /* Waiting Lock Screen (full-bleed edge-to-edge pure 3D studio wallpaper v5) */
     #view-waiting {
       position: fixed;
       inset: 0;
       z-index: 25;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
       background: #E9EBF0;
       display: flex;
       justify-content: center;
-      overflow-y: auto;
     }
     .waiting-wrap {
+      position: relative;
       width: 100%;
-      max-width: 480px;
-      min-height: 100%;
-      padding: calc(74px + env(safe-area-inset-top, 0px)) 24px calc(38px + var(--safe-bottom));
+      height: 100%;
+      padding: calc(70px + env(safe-area-inset-top, 0px)) 22px calc(18px + var(--safe-bottom));
       background-color: #E2E5EA;
       background-image: url('waiting-3d.jpg');
       background-size: cover;
-      background-position: center 40%;
+      background-position: center 100%;
       background-repeat: no-repeat;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      box-shadow: 0 0 60px rgba(24, 24, 27, 0.08);
+      overflow: hidden;
+    }
+    @media (min-width: 520px) {
+      .waiting-wrap {
+        max-width: 480px;
+        box-shadow: 0 0 60px rgba(24, 24, 27, 0.08);
+      }
     }
     .waiting-pill {
       display: inline-block;
       padding: 0;
       background: transparent;
       color: var(--purple-deep);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       letter-spacing: -0.01em;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
     .waiting-title {
       margin: 0 0 8px;
@@ -113,23 +154,23 @@
       line-height: 1.3;
     }
     .waiting-sub {
-      margin: 0 0 20px;
-      font-size: 14px;
+      margin: 0 0 14px;
+      font-size: 13.5px;
       color: var(--text-sub);
-      line-height: 1.5;
+      line-height: 1.48;
     }
     .countdown-grid {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 14px 22px;
+      padding: 12px 20px;
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.84);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       box-shadow: 0 10px 28px rgba(24, 24, 27, 0.06);
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       font-variant-numeric: tabular-nums;
     }
     .cd-box { min-width: 48px; }
@@ -1976,6 +2017,8 @@
           wasWaitingBeforeOpen = true;
           $('view-board').classList.add('hidden');
           $('view-waiting').classList.remove('hidden');
+          document.documentElement.classList.add('waiting-locked');
+          document.body.classList.add('waiting-locked');
           const canEdit = (state.tempEditUsers || []).includes(myRec.name);
           const pendingReq = (state.editRequests || []).find(x => x.name === myRec.name);
           $('waiting-temp-edit').classList.toggle('hidden', !canEdit);
@@ -1985,6 +2028,8 @@
           ensureCountdownTimer();
         } else {
           $('view-waiting').classList.add('hidden');
+          document.documentElement.classList.remove('waiting-locked');
+          document.body.classList.remove('waiting-locked');
           $('view-board').classList.remove('hidden');
           renderCircles();
           renderBonusSection(myRec);
@@ -1993,6 +2038,8 @@
         }
       } else {
         $('view-waiting').classList.add('hidden');
+        document.documentElement.classList.remove('waiting-locked');
+        document.body.classList.remove('waiting-locked');
         $('view-survey').classList.remove('hidden');
         $('view-board').classList.add('hidden');
       }
