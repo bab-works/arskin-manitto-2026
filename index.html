@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>아르스킨 연말 마니또</title>
+  <title>Arskin 연말 마니또</title>
   <meta name="theme-color" content="#FAFAFA" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
@@ -17,18 +17,15 @@
       --text: #18181B;
       --text-sub: #52525B;
       --text-muted: #90909A;
-      /* 쿨톤 퍼플 키컬러: 꼭 필요한 포인트에만 최소 사용 */
+      /* 쿨톤 퍼플 키컬러: 꼭 필요한 포인트(제출 버튼 · 공개된 원형)에만 최소 사용 */
       --purple: #7867E4;
       --purple-deep: #5F4ED0;
-      --purple-soft: #F4F2FD;
-      --purple-tint: #E0DBFA;
-      --ok: #18181B;
-      --ok-soft: #F1F1F3;
-      --radius: 16px;
+      --radius: 18px;
       --radius-sm: 12px;
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 16px rgba(0, 0, 0, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 6px 20px rgba(0, 0, 0, 0.035);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -56,11 +53,11 @@
       max-width: 480px;
       margin: 0 auto;
       min-height: 100dvh;
-      padding-bottom: calc(44px + var(--safe-bottom));
+      padding-bottom: calc(48px + var(--safe-bottom));
       position: relative;
     }
 
-    /* Header */
+    /* #05 Sticky Glass Header */
     .topbar {
       position: sticky;
       top: 0;
@@ -69,16 +66,16 @@
       align-items: center;
       justify-content: space-between;
       padding: calc(12px + var(--safe-top)) 18px 12px;
-      background: rgba(250, 250, 250, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--line);
+      background: rgba(250, 250, 250, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(236, 236, 239, 0.9);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       min-width: 0;
     }
 
@@ -103,8 +100,6 @@
       color: var(--text-sub);
       letter-spacing: -0.02em;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .topbar-actions {
@@ -116,7 +111,7 @@
 
     .icon-btn {
       height: 36px;
-      padding: 0 11px;
+      padding: 0 12px;
       border-radius: 999px;
       border: 1px solid var(--line-strong);
       background: var(--surface);
@@ -128,18 +123,17 @@
       gap: 4px;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.12s ease, background 0.15s ease;
+      transition: transform 0.14s var(--ease-spring), background 0.15s ease;
     }
 
-    .icon-btn:active { transform: scale(0.95); background: var(--surface-soft); }
-    .icon-btn.primary-ghost {
-      color: var(--text);
-      border-color: var(--line-strong);
-      background: var(--surface-soft);
-    }
+    .icon-btn:active { transform: scale(0.93); background: var(--surface-soft); }
+    .icon-btn.soft { background: var(--surface-soft); border-color: transparent; }
+
+    .spin { display: inline-block; transition: transform 0.45s var(--ease-spring); }
+    .icon-btn.spinning .spin { transform: rotate(360deg); }
 
     .demo-banner {
-      margin: 12px 18px 0;
+      margin: 12px 16px 0;
       padding: 10px 13px;
       border-radius: var(--radius-sm);
       background: var(--surface-soft);
@@ -153,31 +147,59 @@
     }
 
     /* Views */
-    .view {
-      padding: 18px 16px 0;
-      animation: fadeUp 0.22s ease;
-    }
-
+    .view { padding: 20px 16px 0; }
     .hidden { display: none !important; }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
+    /* #113 Texts Reveal (Stagger Rise) */
+    .stagger {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: staggerRise 0.55s var(--ease-spring) forwards;
+    }
+    .stagger.d1 { animation-delay: 0.04s; }
+    .stagger.d2 { animation-delay: 0.10s; }
+    .stagger.d3 { animation-delay: 0.16s; }
+    .stagger.d4 { animation-delay: 0.22s; }
+    @keyframes staggerRise {
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Hero */
-    .hero {
-      padding: 8px 2px 22px;
+    /* #114 Shimmer Text */
+    .shimmer-text {
+      background: linear-gradient(110deg, #52525B 35%, #A1A1AA 50%, #52525B 65%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerMove 2.6s linear infinite;
+    }
+    @keyframes shimmerMove {
+      from { background-position: 120% 0; }
+      to { background-position: -100% 0; }
     }
 
+    /* #110 Error State Shake */
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(3px); }
+    }
+    .shake {
+      animation: errorShake 0.38s ease;
+      border-color: #D9536F !important;
+    }
+
+    /* Hero */
+    .hero { padding: 6px 2px 18px; }
     .hero-title {
       margin: 0 0 8px;
-      font-size: 25px;
+      font-size: 26px;
       font-weight: 800;
-      line-height: 1.3;
-      letter-spacing: -0.03em;
+      line-height: 1.28;
+      letter-spacing: -0.035em;
     }
-
     .hero-sub {
       margin: 0;
       font-size: 14px;
@@ -185,36 +207,69 @@
       line-height: 1.55;
     }
 
-    /* Progress bar */
-    .progress-wrap {
-      margin-bottom: 20px;
+    /* #23 Progress Ring & Bar */
+    .progress-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      background: var(--surface);
+      border-radius: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
-
-    .progress-meta {
+    .ring-wrap {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+    .ring-wrap svg { transform: rotate(-90deg); width: 40px; height: 40px; }
+    .ring-bg { fill: none; stroke: var(--line); stroke-width: 3.5; }
+    .ring-fg {
+      fill: none;
+      stroke: var(--text);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-dasharray: 100.5;
+      stroke-dashoffset: 100.5;
+      transition: stroke-dashoffset 0.35s var(--ease-spring);
+    }
+    .ring-num {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .progress-info { flex: 1; min-width: 0; }
+    .progress-top {
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
+      align-items: center;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--text-sub);
       margin-bottom: 7px;
     }
-
     .progress-track {
-      height: 6px;
+      height: 5px;
       background: var(--line);
       border-radius: 999px;
       overflow: hidden;
     }
-
     .progress-fill {
       height: 100%;
       width: 0%;
       background: var(--text);
       border-radius: 999px;
-      transition: width 0.3s ease;
+      transition: width 0.35s var(--ease-spring);
     }
 
-    /* Section block */
+    /* Section */
     .section {
       background: var(--surface);
       border-radius: var(--radius);
@@ -225,10 +280,10 @@
 
     .section-head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .section-title {
@@ -244,11 +299,28 @@
       color: var(--text-sub);
     }
 
+    /* #102 Number Pop-in (3D Drum) */
+    .drum-score {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 1px;
+      font-variant-numeric: tabular-nums;
+      perspective: 220px;
+    }
+    .drum-digit {
+      display: inline-block;
+      animation: drumPop 0.38s var(--ease-spring);
+      transform-origin: center bottom;
+    }
+    @keyframes drumPop {
+      0% { opacity: 0; transform: translateY(8px) rotateX(-65deg) scale(0.85); }
+      100% { opacity: 1; transform: translateY(0) rotateX(0) scale(1); }
+    }
+
     .field {
       padding: 13px 0;
       border-bottom: 1px solid var(--line);
     }
-
     .field:first-of-type { padding-top: 2px; }
     .field:last-of-type { border-bottom: none; padding-bottom: 2px; }
 
@@ -257,7 +329,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 9px;
     }
 
     .label {
@@ -286,12 +358,13 @@
     }
 
     .helper {
-      margin: 6px 0 0;
+      margin: 7px 0 0;
       font-size: 12px;
       color: var(--text-muted);
       line-height: 1.45;
     }
 
+    /* Inputs — iOS 16px no-auto-zoom */
     input[type="text"],
     input[type="number"],
     input[type="password"],
@@ -307,7 +380,7 @@
       font-size: 16px;
       font-weight: 500;
       outline: none;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
       -webkit-appearance: none;
       appearance: none;
     }
@@ -321,72 +394,103 @@
 
     input:focus, select:focus, textarea:focus {
       border-color: var(--text);
-      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.06);
     }
 
-    .unit-input {
+    /* #103 Sliding Pill Segmented Control */
+    .seg-pill {
       position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .unit-input input {
-      padding-right: 40px;
-    }
-
-    .unit-input .unit {
-      position: absolute;
-      right: 14px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-sub);
-      pointer-events: none;
-    }
-
-    /* OX toggle */
-    .ox-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      padding: 4px;
+      border-radius: 13px;
+      background: var(--surface-soft);
+      user-select: none;
     }
-
-    .ox-btn {
-      height: 48px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--line-strong);
-      background: #FFFFFF;
+    .seg-thumb {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      border-radius: 10px;
+      background: var(--text);
+      opacity: 0;
+      transform: translateX(0);
+      transition: transform 0.28s var(--ease-spring), opacity 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .seg-pill.has-val .seg-thumb { opacity: 1; }
+    .seg-pill[data-idx="1"] .seg-thumb { transform: translateX(100%); }
+    .seg-pill button {
+      position: relative;
+      z-index: 1;
+      height: 42px;
+      border: none;
+      background: transparent;
       color: var(--text-sub);
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 600;
       cursor: pointer;
-      user-select: none;
-      transition: all 0.15s ease;
+      transition: color 0.2s ease;
     }
+    .seg-pill button.active { color: #FFFFFF; }
 
-    .ox-btn:active { transform: scale(0.97); }
-    .ox-btn.active {
-      border-color: var(--text);
-      background: var(--text);
-      color: #FFFFFF;
+    /* Drawer Sliding Pill */
+    .seg-pill.light .seg-thumb {
+      background: var(--surface);
+      opacity: 1;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .seg-pill.light button.active { color: var(--text); font-weight: 700; }
+
+    /* #16 Stepper */
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+    }
+    .step-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      transition: transform 0.12s var(--ease-spring);
+    }
+    .step-btn:active { transform: scale(0.9); }
+    .step-val {
+      min-width: 68px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
     }
 
     /* Acrostic */
-    .acrostic-box {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .acrostic-box { display: flex; flex-direction: column; gap: 8px; }
     .acrostic-row {
       display: flex;
       align-items: center;
       gap: 10px;
+      animation: staggerRise 0.35s var(--ease-spring);
     }
-
     .acrostic-char {
-      width: 40px;
+      width: 42px;
       height: 48px;
-      border-radius: 10px;
+      border-radius: 11px;
       background: var(--surface-soft);
       color: var(--text);
       font-size: 16px;
@@ -396,40 +500,29 @@
       justify-content: center;
       flex-shrink: 0;
     }
-
     .acrostic-empty {
       padding: 13px 14px;
       border-radius: var(--radius-sm);
       background: var(--surface-soft);
       color: var(--text-muted);
       font-size: 13.5px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     /* Photo uploader */
     .upload-box {
+      display: block;
       border: 1.5px dashed var(--line-strong);
       border-radius: var(--radius-sm);
-      background: #FCFCFF;
-      padding: 16px;
+      background: #FCFCFD;
+      padding: 18px 16px;
       text-align: center;
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      transition: transform 0.14s var(--ease-spring), background 0.15s ease;
     }
-
-    .upload-box:active { background: var(--purple-soft); }
-
-    .upload-label {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .upload-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
+    .upload-box:active { transform: scale(0.985); background: var(--surface-soft); }
+    .upload-label { font-size: 14px; font-weight: 600; color: var(--text); }
+    .upload-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
 
     .photo-preview-wrap {
       position: relative;
@@ -437,15 +530,9 @@
       border-radius: 12px;
       overflow: hidden;
       background: var(--line);
+      animation: staggerRise 0.35s var(--ease-spring);
     }
-
-    .photo-preview-wrap img {
-      width: 100%;
-      max-height: 280px;
-      object-fit: cover;
-      display: block;
-    }
-
+    .photo-preview-wrap img { width: 100%; max-height: 280px; object-fit: cover; display: block; }
     .photo-remove {
       position: absolute;
       top: 8px;
@@ -454,38 +541,36 @@
       padding: 0 11px;
       border-radius: 999px;
       border: none;
-      background: rgba(27, 25, 38, 0.72);
+      background: rgba(24, 24, 27, 0.78);
       color: #fff;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    /* Primary Button */
+    /* Primary Button — KEY COLOR #7867E4 */
     .submit-bar {
       position: sticky;
       bottom: calc(12px + var(--safe-bottom));
       z-index: 20;
       margin-top: 18px;
     }
-
     .btn-primary {
       width: 100%;
       height: 54px;
       border: none;
-      border-radius: 14px;
+      border-radius: 15px;
       background: var(--purple);
       color: #fff;
       font-size: 16px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      box-shadow: 0 6px 18px rgba(120, 103, 228, 0.22);
+      box-shadow: 0 8px 22px rgba(120, 103, 228, 0.24);
       cursor: pointer;
       user-select: none;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      transition: transform 0.14s var(--ease-spring), opacity 0.15s ease;
     }
-
-    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:active { transform: scale(0.975); }
     .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-ghost {
@@ -494,22 +579,21 @@
       border: 1px solid var(--line-strong);
       border-radius: 13px;
       background: var(--surface);
-      color: var(--text-sub);
+      color: var(--text);
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.12s var(--ease-spring);
     }
+    .btn-ghost:active { transform: scale(0.975); background: var(--surface-soft); }
 
-    .btn-ghost:active { transform: scale(0.98); }
-
-    /* 11 Reveal Circles */
+    /* 11 Reveal Circles — KEY COLOR #7867E4 ONLY ON REVEALED */
     .circles-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 14px 10px;
+      gap: 14px 8px;
       padding: 4px 0;
     }
-
     .circle-item {
       display: flex;
       flex-direction: column;
@@ -519,56 +603,59 @@
       background: transparent;
       padding: 2px;
       cursor: pointer;
+      user-select: none;
+      transition: transform 0.18s var(--ease-spring);
     }
-
+    .circle-item:active { transform: scale(0.91); }
     .circle-avatar {
-      width: 62px;
-      height: 62px;
+      width: 60px;
+      height: 60px;
       border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, color 0.25s ease;
     }
-
     .circle-avatar.locked {
       background: var(--surface-soft);
       color: #B4B4BC;
       border: 1px dashed #D4D4DA;
       font-size: 18px;
     }
-
     .circle-avatar.revealed {
       background: var(--purple);
       color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(120, 103, 228, 0.22);
-      animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 6px 16px rgba(120, 103, 228, 0.24);
+      animation: circlePop 0.5s var(--ease-spring);
     }
-
-    @keyframes popIn {
-      0% { transform: scale(0.55) rotate(-8deg); opacity: 0.3; }
-      70% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+    @keyframes circlePop {
+      0% { transform: scale(0.5) rotate(-10deg); opacity: 0.2; }
+      70% { transform: scale(1.09) rotate(2deg); opacity: 1; }
       100% { transform: scale(1) rotate(0); }
     }
-
     .circle-caption {
       font-size: 11.5px;
       font-weight: 600;
       color: var(--text-muted);
-      max-width: 68px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    }
+    .circle-caption.revealed { color: var(--text); }
+
+    /* #112 Skeleton Loader */
+    .skel {
+      height: 16px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #F0F0F3 25%, #E6E6EB 50%, #F0F0F3 75%);
+      background-size: 200% 100%;
+      animation: skelMove 1.2s ease infinite;
+    }
+    @keyframes skelMove {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
     }
 
-    .circle-caption.revealed {
-      color: var(--text);
-    }
-
-    /* Scoreboard rows */
+    /* Scoreboard */
     .rank-row {
       display: flex;
       align-items: center;
@@ -576,31 +663,11 @@
       padding: 12px 0;
       border-bottom: 1px solid var(--line);
     }
-
     .rank-row:last-child { border-bottom: none; padding-bottom: 2px; }
-
-    .rank-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .rank-num {
-      width: 22px;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
+    .rank-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .rank-num { width: 22px; font-size: 13px; font-weight: 800; color: var(--text-muted); text-align: center; }
     .rank-num.top { color: var(--text); }
-
-    .rank-name {
-      font-size: 14.5px;
-      font-weight: 700;
-    }
-
+    .rank-name { font-size: 14.5px; font-weight: 700; }
     .rank-badge {
       font-size: 11px;
       font-weight: 600;
@@ -608,14 +675,9 @@
       background: var(--surface-soft);
       padding: 2px 7px;
       border-radius: 999px;
-    }
-
-    .rank-score {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text);
       white-space: nowrap;
     }
+    .rank-score { font-size: 15px; font-weight: 800; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
     /* Bonus 98 / 99 */
     .bonus-card {
@@ -624,13 +686,7 @@
       background: var(--surface-soft);
       margin-bottom: 10px;
     }
-
     .bonus-card:last-child { margin-bottom: 0; }
-
-    .bonus-card.done {
-      background: var(--ok-soft);
-    }
-
     .bonus-head {
       display: flex;
       align-items: center;
@@ -638,28 +694,10 @@
       gap: 8px;
       margin-bottom: 10px;
     }
-
-    .bonus-title {
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.35;
-    }
-
-    .bonus-status {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .bonus-status.done { color: var(--ok); }
-    .bonus-status.ready { color: var(--purple-deep); }
-
-    .bonus-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
+    .bonus-title { font-size: 14px; font-weight: 700; line-height: 1.35; }
+    .bonus-status { font-size: 12px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+    .bonus-status.done { color: var(--text); }
+    .bonus-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .bonus-btn {
       height: 46px;
       border-radius: 11px;
@@ -669,23 +707,44 @@
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.12s var(--ease-spring);
+    }
+    .bonus-btn:active { transform: scale(0.95); }
+    .bonus-btn:disabled { border-color: var(--line); background: #F4F4F6; color: #AEAEB7; cursor: not-allowed; }
+    .bonus-btn.chosen { background: var(--text); border-color: var(--text); color: #FFFFFF; }
+
+    /* #24 Accordion + #119 Chevron Shift */
+    .acc-head {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .acc-chevron {
+      display: inline-flex;
+      align-items: center;
+      color: var(--text-muted);
+      transition: transform 0.28s var(--ease-spring);
+    }
+    .acc-open .acc-chevron { transform: rotate(180deg); }
+    .acc-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s var(--ease-spring), opacity 0.25s ease, margin-top 0.25s ease;
+      opacity: 0;
+    }
+    .acc-open .acc-body {
+      max-height: 1200px;
+      opacity: 1;
+      margin-top: 12px;
     }
 
-    .bonus-btn:active { transform: scale(0.97); }
-    .bonus-btn:disabled {
-      border-color: var(--line);
-      background: #F4F4F6;
-      color: #AEAEB7;
-      cursor: not-allowed;
-    }
-
-    .bonus-btn.chosen {
-      background: var(--text);
-      border-color: var(--text);
-      color: #FFFFFF;
-    }
-
-    /* Read-only summary rows */
+    /* Read-only rows */
     .ro-row {
       display: flex;
       justify-content: space-between;
@@ -695,28 +754,77 @@
       border-bottom: 1px solid var(--line);
       font-size: 13.5px;
     }
-
     .ro-row:last-child { border-bottom: none; padding-bottom: 0; }
     .ro-k { color: var(--text-sub); font-weight: 500; flex-shrink: 0; }
     .ro-v { color: var(--text); font-weight: 600; text-align: right; word-break: keep-all; white-space: pre-line; }
 
-    /* Drawer / Modal */
+    /* #107 Success Check Overlay */
+    .success-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 160;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(250, 250, 250, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .success-overlay.show { opacity: 1; }
+    .success-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      transform: scale(0.75) rotate(-8deg);
+      filter: blur(8px);
+      transition: transform 0.48s var(--ease-spring), filter 0.4s ease;
+    }
+    .success-overlay.show .success-badge {
+      transform: scale(1) rotate(0);
+      filter: blur(0);
+    }
+    .success-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      background: var(--purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 28px rgba(120, 103, 228, 0.3);
+    }
+    .success-circle svg {
+      width: 34px;
+      height: 34px;
+      stroke: #fff;
+      stroke-width: 3;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 42;
+      stroke-dashoffset: 42;
+      transition: stroke-dashoffset 0.42s 0.14s var(--ease-spring);
+    }
+    .success-overlay.show .success-circle svg { stroke-dashoffset: 0; }
+    .success-label { font-size: 17px; font-weight: 800; color: var(--text); }
+
+    /* Backdrop, #11 Drawer, #08 Bottom Sheet */
     .backdrop {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(24, 20, 42, 0.36);
+      background: rgba(24, 24, 27, 0.34);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease;
     }
-
-    .backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
 
     .drawer {
       position: fixed;
@@ -727,136 +835,128 @@
       z-index: 70;
       background: var(--surface);
       transform: translateX(100%);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.3s var(--ease-spring);
       display: flex;
       flex-direction: column;
-      box-shadow: -8px 0 32px rgba(32, 24, 72, 0.14);
+      box-shadow: -8px 0 32px rgba(0, 0, 0, 0.12);
       padding-bottom: var(--safe-bottom);
     }
-
     .drawer.open { transform: translateX(0); }
-
     .drawer-head {
-      padding: 18px 20px;
+      padding: calc(16px + var(--safe-top)) 18px 14px;
       border-bottom: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
+    .drawer-title { margin: 0; font-size: 16px; font-weight: 800; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 16px 18px 28px; }
 
-    .drawer-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .drawer-tabs {
+    /* #20 OTP 4-Digit PIN */
+    .otp-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 10px 16px 0;
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0 16px;
+    }
+    .otp-box {
+      height: 58px !important;
+      text-align: center;
+      font-size: 22px !important;
+      font-weight: 800 !important;
+      padding: 0 !important;
+      border-radius: 14px !important;
     }
 
-    .dtab {
-      height: 40px;
-      border-radius: 10px;
-      border: none;
-      background: var(--surface-soft);
-      color: var(--text-sub);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .dtab.active {
-      background: var(--text);
-      color: #fff;
-    }
-
-    .drawer-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px 18px 28px;
-    }
-
+    /* #15 iOS Toggle Switch */
     .admin-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 11px 0;
+      padding: 12px 0;
       border-bottom: 1px solid var(--line);
       gap: 10px;
     }
-
     .admin-row:last-child { border-bottom: none; }
+    .admin-name { font-size: 14.5px; font-weight: 700; }
+    .admin-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
 
-    .admin-name {
-      font-size: 14.5px;
-      font-weight: 700;
-    }
-
-    .admin-sub {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .pill-toggle {
-      height: 34px;
-      padding: 0 13px;
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
       border-radius: 999px;
-      border: 1.5px solid var(--line-strong);
-      background: #fff;
-      color: var(--text-sub);
-      font-size: 12.5px;
-      font-weight: 700;
+      border: none;
+      background: #E2E2E7;
       cursor: pointer;
       flex-shrink: 0;
+      transition: background 0.22s var(--ease-spring);
+      padding: 0;
     }
-
-    .pill-toggle.on {
-      border-color: var(--text);
-      background: var(--text);
-      color: #fff;
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+      transition: transform 0.24s var(--ease-spring);
     }
+    .switch.on { background: var(--text); }
+    .switch.on::after { transform: translateX(20px); }
 
-    /* Sheet modal for revealed profile */
+    /* #08 Bottom Sheet + #101 3D Tilt Pass Card */
     .sheet {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 80;
-      max-width: 520px;
+      max-width: 480px;
       margin: 0 auto;
       background: var(--surface);
-      border-radius: 24px 24px 0 0;
-      padding: 20px 20px calc(26px + var(--safe-bottom));
+      border-radius: 26px 26px 0 0;
+      padding: 14px 20px calc(26px + var(--safe-bottom));
       transform: translateY(105%);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      max-height: 84dvh;
+      transition: transform 0.32s var(--ease-spring);
+      max-height: 86dvh;
       overflow-y: auto;
-      box-shadow: 0 -10px 36px rgba(32, 24, 72, 0.16);
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.14);
     }
-
     .sheet.open { transform: translateY(0); }
+    .sheet-grab { width: 38px; height: 4px; border-radius: 999px; background: var(--line-strong); margin: 0 auto 14px; }
 
-    .sheet-grab {
-      width: 38px;
-      height: 4px;
-      border-radius: 999px;
-      background: var(--line-strong);
-      margin: 0 auto 14px;
+    .tilt-stage { perspective: 700px; margin-bottom: 16px; }
+    .tilt-card {
+      position: relative;
+      border-radius: 18px;
+      padding: 18px 20px;
+      background: #18181B;
+      color: #FFFFFF;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+      box-shadow: 0 12px 26px rgba(24, 24, 27, 0.22);
+    }
+    .tilt-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--gx, 30%) var(--gy, 20%), rgba(255,255,255,0.22), transparent 55%);
+      transition: opacity 0.2s ease;
     }
 
-    /* Toast */
+    /* #13 / #117 Toast */
     .toast {
       position: fixed;
       left: 50%;
       bottom: calc(28px + var(--safe-bottom));
-      transform: translate(-50%, 16px);
+      transform: translate(-50%, 16px) scale(0.95);
       z-index: 120;
-      background: rgba(27, 25, 38, 0.92);
+      background: rgba(24, 24, 27, 0.94);
       color: #fff;
       padding: 11px 18px;
       border-radius: 999px;
@@ -864,34 +964,31 @@
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.22s ease;
+      transition: all 0.24s var(--ease-spring);
       white-space: nowrap;
       max-width: 90vw;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
-    .toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    /* Confetti canvas */
-    #confetti-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 150;
-    }
+    #confetti-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 150; }
   </style>
 </head>
 <body>
   <canvas id="confetti-canvas"></canvas>
 
+  <!-- #107 Success Check Overlay -->
+  <div id="success-overlay" class="success-overlay">
+    <div class="success-badge">
+      <div class="success-circle">
+        <svg viewBox="0 0 36 36"><path d="M9 18.5L15.2 24.5L27 12" /></svg>
+      </div>
+      <div class="success-label" id="success-label">제출 완료!</div>
+    </div>
+  </div>
+
   <div class="app">
-    <!-- Top bar -->
     <header class="topbar">
       <div class="brand">
         <img src="arskin-logo.jpg" alt="Arskin" class="brand-logo" />
@@ -899,34 +996,43 @@
         <span class="brand-title">연말 마니또</span>
       </div>
       <div class="topbar-actions">
-        <button type="button" class="icon-btn" id="btn-refresh" aria-label="새로고침">↻</button>
-        <button type="button" class="icon-btn primary-ghost" id="btn-open-drawer">설정</button>
+        <button type="button" class="icon-btn" id="btn-refresh" aria-label="새로고침"><span class="spin">↻</span></button>
+        <button type="button" class="icon-btn soft" id="btn-open-drawer">설정</button>
       </div>
     </header>
 
     <div id="demo-banner" class="demo-banner hidden">
-      <span>미리보기 모드 · 구글 시트 URL 연결 전 (이 기기에만 저장)</span>
-      <button type="button" id="btn-demo-reveal" class="pill-toggle on" style="height:28px;font-size:11px;padding:0 9px;">테스트 공개</button>
+      <span>미리보기 · 구글 시트 연결 전 (이 기기에만 저장)</span>
+      <button type="button" id="btn-demo-reveal" class="icon-btn" style="height:28px;font-size:11px;padding:0 10px;">테스트 공개</button>
     </div>
 
     <!-- SURVEY VIEW -->
     <main id="view-survey" class="view">
-      <div class="hero">
+      <div class="hero stagger d1">
         <h1 class="hero-title">연말 회식 마니또<br />미션 체크인</h1>
-        <p class="hero-sub">제출하면 바로 전체 보드로 넘어가고,<br />제출 후에는 내용을 수정할 수 없어요.</p>
+        <p class="hero-sub">제출하면 전체 보드로 넘어가고,<br />제출 후에는 내용을 수정할 수 없어요.</p>
       </div>
 
-      <div class="progress-wrap">
-        <div class="progress-meta">
-          <span>작성 진행률</span>
-          <span id="progress-label">0%</span>
+      <!-- #23 Progress Ring + Bar -->
+      <div class="progress-card stagger d2">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 40 40">
+            <circle class="ring-bg" cx="20" cy="20" r="16"></circle>
+            <circle class="ring-fg" id="progress-ring" cx="20" cy="20" r="16"></circle>
+          </svg>
+          <span class="ring-num" id="progress-ring-num">0</span>
         </div>
-        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-info">
+          <div class="progress-top">
+            <span>작성 진행률</span>
+            <span id="progress-label">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
       </div>
 
       <form id="survey-form" novalidate>
-        <!-- Part 1: 내 정보 & 추측 -->
-        <section class="section">
+        <section class="section stagger d3">
           <div class="section-head">
             <h2 class="section-title">기본 정보 & 내가 받은 것</h2>
           </div>
@@ -935,9 +1041,9 @@
             <div class="label-row">
               <label class="label" for="f-name"><span class="label-num">1.</span>이름</label>
             </div>
-            <input type="text" id="f-name" list="member-datalist" placeholder="본인 이름을 적어 주세요 (예: 홍현석)" autocomplete="off" required />
+            <input type="text" id="f-name" list="member-datalist" placeholder="본인 이름 입력 (예: 홍현석)" autocomplete="off" required />
             <datalist id="member-datalist"></datalist>
-            <p class="helper" id="name-hint">11명 명단에 있는 이름으로 입력해 주세요.</p>
+            <p class="helper">11명 명단에 있는 이름으로 입력해 주세요.</p>
           </div>
 
           <div class="field">
@@ -965,20 +1071,23 @@
             <div class="label-row">
               <span class="label"><span class="label-num">5.</span>정성 가득한 편지를 받았나요?</span>
             </div>
-            <div class="ox-group" data-target="gotLetter">
-              <button type="button" class="ox-btn" data-val="O">O 받았어요</button>
-              <button type="button" class="ox-btn" data-val="X">X 못 받았어요</button>
+            <div class="seg-pill" id="seg-gotLetter" data-target="gotLetter" data-idx="0">
+              <div class="seg-thumb"></div>
+              <button type="button" data-val="O" data-idx="0">O 받았어요</button>
+              <button type="button" data-val="X" data-idx="1">X 못 받았어요</button>
             </div>
           </div>
 
           <div class="field">
             <div class="label-row">
-              <label class="label" for="f-got-notes"><span class="label-num">5-1.</span>칭찬 쪽지는 몇 장 받았나요?</label>
+              <span class="label"><span class="label-num">5-1.</span>칭찬 쪽지는 몇 장 받았나요?</span>
             </div>
-            <div class="unit-input">
-              <input type="number" id="f-got-notes" min="0" max="99" inputmode="numeric" placeholder="0" />
-              <span class="unit">장</span>
+            <div class="stepper">
+              <button type="button" class="step-btn" id="step-minus" aria-label="감소">−</button>
+              <div class="step-val" id="step-val">0장</div>
+              <button type="button" class="step-btn" id="step-plus" aria-label="증가">+</button>
             </div>
+            <input type="hidden" id="f-got-notes" value="0" />
             <p class="helper">상대방의 11번 점수(장당 1점)에 자동 반영돼요.</p>
           </div>
 
@@ -991,11 +1100,10 @@
           </div>
         </section>
 
-        <!-- Part 2: 마니또 미션 -->
-        <section class="section">
+        <section class="section stagger d4">
           <div class="section-head">
             <h2 class="section-title">마니또 미션 기록</h2>
-            <span class="section-meta" id="live-score-preview">예상 0점</span>
+            <span class="section-meta" id="live-score-preview">예상 <span class="drum-score">0</span>점</span>
           </div>
 
           <div class="field">
@@ -1020,7 +1128,7 @@
               <span class="pt-chip">5점</span>
             </div>
             <div id="acrostic-container" class="acrostic-box">
-              <div class="acrostic-empty">위에서 <b>내가 뽑은 마니또</b>를 선택하면 삼행시 칸이 자동으로 생겨요!</div>
+              <div class="acrostic-empty">위에서 <b>내가 뽑은 마니또</b>를 선택하면 삼행시 칸이 자동으로 생겨요.</div>
             </div>
           </div>
 
@@ -1045,9 +1153,10 @@
               <span class="label"><span class="label-num">10.</span>정성 가득한 손편지 전달</span>
               <span class="pt-chip">10점</span>
             </div>
-            <div class="ox-group" data-target="gaveLetter">
-              <button type="button" class="ox-btn" data-val="O">O 전달 완료</button>
-              <button type="button" class="ox-btn" data-val="X">X 못 했어요</button>
+            <div class="seg-pill" id="seg-gaveLetter" data-target="gaveLetter" data-idx="0">
+              <div class="seg-thumb"></div>
+              <button type="button" data-val="O" data-idx="0">O 전달 완료</button>
+              <button type="button" data-val="X" data-idx="1">X 못 했어요</button>
             </div>
           </div>
 
@@ -1068,28 +1177,25 @@
 
     <!-- BOARD VIEW -->
     <main id="view-board" class="view hidden">
-      <!-- Top: 11 Circles -->
-      <section class="section">
+      <section class="section stagger d1">
         <div class="section-head">
           <h2 class="section-title">마니또 매칭 공개 현황</h2>
           <span class="section-meta" id="reveal-count">0 / 11 공개</span>
         </div>
         <div id="circles-grid" class="circles-grid"></div>
-        <p class="helper" style="margin-top:10px;text-align:center;">공개된 사람을 누르면 미션·삼행시·파파라치 사진을 볼 수 있어요.</p>
+        <p class="helper" style="margin-top:10px;text-align:center;">공개된 원형을 누르면 3D 패스 카드와 미션·사진을 볼 수 있어요.</p>
       </section>
 
-      <!-- Mid: Post-reveal bonus buttons (98, 99) -->
-      <section class="section" id="bonus-section">
+      <section class="section stagger d2" id="bonus-section">
         <div class="section-head">
           <h2 class="section-title">매칭 공개 후 최종 체크</h2>
-          <span class="section-meta" id="bonus-state-badge">공개 대기중</span>
+          <span class="section-meta shimmer-text" id="bonus-state-badge">공개 대기중</span>
         </div>
         <div id="bonus-container"></div>
         <p class="helper" style="margin-top:10px;">각 버튼은 <b>공개 후 한 번만</b> 누를 수 있고, 선택 즉시 잠겨요.</p>
       </section>
 
-      <!-- Scoreboard -->
-      <section class="section">
+      <section class="section stagger d3">
         <div class="section-head">
           <h2 class="section-title">실시간 점수 보드</h2>
           <span class="section-meta" id="submitted-count">0 / 11 제출</span>
@@ -1097,28 +1203,39 @@
         <div id="scoreboard-list"></div>
       </section>
 
-      <!-- Reward table -->
-      <section class="section">
-        <div class="section-head">
+      <!-- #24 Accordion: Reward table -->
+      <section class="section stagger d4 acc-open" id="acc-reward">
+        <button type="button" class="acc-head" data-acc="acc-reward">
           <h2 class="section-title">리워드 · 시술금액권</h2>
-          <span class="section-meta">최종 점수 기준</span>
+          <span class="acc-chevron">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
+        </button>
+        <div class="acc-body">
+          <div class="ro-row"><span class="ro-k">100점 이상</span><span class="ro-v">시술금액권 50만원</span></div>
+          <div class="ro-row"><span class="ro-k">90점 이상</span><span class="ro-v">시술금액권 40만원</span></div>
+          <div class="ro-row"><span class="ro-k">80점 이상</span><span class="ro-v">시술금액권 30만원</span></div>
+          <div class="ro-row"><span class="ro-k">70점 이상</span><span class="ro-v">시술금액권 20만원</span></div>
+          <div class="ro-row"><span class="ro-k">50점 이상</span><span class="ro-v">시술금액권 10만원</span></div>
         </div>
-        <div class="ro-row"><span class="ro-k">100점 이상</span><span class="ro-v" style="color:var(--text);">시술금액권 50만원</span></div>
-        <div class="ro-row"><span class="ro-k">90점 이상</span><span class="ro-v" style="color:var(--text);">시술금액권 40만원</span></div>
-        <div class="ro-row"><span class="ro-k">80점 이상</span><span class="ro-v">시술금액권 30만원</span></div>
-        <div class="ro-row"><span class="ro-k">70점 이상</span><span class="ro-v">시술금액권 20만원</span></div>
-        <div class="ro-row"><span class="ro-k">50점 이상</span><span class="ro-v">시술금액권 10만원</span></div>
       </section>
 
-      <!-- Bottom: My Read-only Submission -->
-      <section class="section" id="my-summary-section">
-        <div class="section-head">
-          <h2 class="section-title">내가 작성한 내용</h2>
-          <span class="section-meta" id="edit-lock-badge">수정 잠금</span>
-        </div>
-        <div id="my-summary-list"></div>
-        <div id="temp-edit-action" class="hidden" style="margin-top:14px;">
-          <button type="button" class="btn-ghost" id="btn-temp-edit" style="color:var(--text);border-color:var(--line-strong);background:var(--surface-soft);">임시 수정 권한으로 다시 수정하기</button>
+      <!-- #24 Accordion: My read-only submission -->
+      <section class="section stagger d4 acc-open" id="acc-summary">
+        <button type="button" class="acc-head" data-acc="acc-summary">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <h2 class="section-title">내가 작성한 내용</h2>
+            <span class="section-meta" id="edit-lock-badge">수정 잠금</span>
+          </div>
+          <span class="acc-chevron">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
+        </button>
+        <div class="acc-body">
+          <div id="my-summary-list"></div>
+          <div id="temp-edit-action" class="hidden" style="margin-top:14px;">
+            <button type="button" class="btn-ghost" id="btn-temp-edit" style="background:var(--surface-soft);">임시 수정 권한으로 다시 수정하기</button>
+          </div>
         </div>
       </section>
     </main>
@@ -1127,7 +1244,7 @@
   <!-- Backdrop -->
   <div class="backdrop" id="backdrop"></div>
 
-  <!-- Admin Drawer -->
+  <!-- #11 Side Drawer (전성환 전용) -->
   <aside class="drawer" id="admin-drawer" aria-label="설정 드로어">
     <div class="drawer-head">
       <h3 class="drawer-title">설정 · 전성환 전용</h3>
@@ -1135,16 +1252,25 @@
     </div>
 
     <div id="admin-lock-screen" class="drawer-body">
-      <p class="hero-sub" style="margin-bottom:14px;"><b>전성환</b>님 전용 관리 탭이에요.<br />4자리 PIN을 입력해 주세요.</p>
-      <input type="password" id="admin-pin-input" maxlength="8" inputmode="numeric" placeholder="PIN 입력 (기본 1218)" style="margin-bottom:10px;" />
+      <p class="hero-sub"><b>전성환</b>님 전용 관리 탭이에요.<br />4자리 PIN을 입력해 주세요.</p>
+      <!-- #20 OTP 4-Digit Input -->
+      <div class="otp-row" id="otp-row">
+        <input type="password" inputmode="numeric" maxlength="1" class="otp-box" data-otp="0" />
+        <input type="password" inputmode="numeric" maxlength="1" class="otp-box" data-otp="1" />
+        <input type="password" inputmode="numeric" maxlength="1" class="otp-box" data-otp="2" />
+        <input type="password" inputmode="numeric" maxlength="1" class="otp-box" data-otp="3" />
+      </div>
       <button type="button" class="btn-primary" id="btn-admin-unlock" style="height:48px;">열기</button>
-      <p class="helper" style="margin-top:14px;">일반 참가자는 별도 설정 없이 바로 보드를 이용할 수 있어요.</p>
+      <p class="helper" style="margin-top:12px;">기본 PIN: 1218 · 일반 참가자는 열 필요가 없어요.</p>
     </div>
 
     <div id="admin-panel" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0;">
-      <div class="drawer-tabs">
-        <button type="button" class="dtab active" data-tab="reveal">매칭 공개 (11)</button>
-        <button type="button" class="dtab" data-tab="perms">임시 수정 권한</button>
+      <div style="padding:12px 16px 0;">
+        <div class="seg-pill light" id="drawer-seg" data-idx="0">
+          <div class="seg-thumb"></div>
+          <button type="button" class="active" data-tab="reveal" data-idx="0">매칭 공개 (11)</button>
+          <button type="button" data-tab="perms" data-idx="1">임시 수정 권한</button>
+        </div>
       </div>
       <div class="drawer-body">
         <div id="tab-reveal">
@@ -1155,14 +1281,14 @@
           <div id="admin-reveal-list"></div>
         </div>
         <div id="tab-perms" class="hidden">
-          <p class="helper" style="margin:0 0 10px;">권한을 켠 사람은 하단 <b>내가 작성한 내용</b>에 수정 버튼이 잠깐 열려요.</p>
+          <p class="helper" style="margin:0 0 10px;">스위치를 켠 사람만 하단 <b>내가 작성한 내용</b>에 수정 버튼이 잠깐 열려요.</p>
           <div id="admin-perms-list"></div>
         </div>
       </div>
     </div>
   </aside>
 
-  <!-- Revealed Person Detail Sheet -->
+  <!-- #08 Bottom Sheet + #101 3D Tilt Card -->
   <div class="sheet" id="detail-sheet">
     <div class="sheet-grab"></div>
     <div id="detail-sheet-body"></div>
@@ -1172,10 +1298,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // =========================================================================
-    // [배포 설정] 구글 Apps Script 웹 앱 배포 URL을 여기에 붙여넣으세요!
-    // 비워 두면 자동으로 미리보기(localStorage 데모) 모드로 동작합니다.
-    // =========================================================================
     const API_URL = "";
 
     const MEMBERS = [
@@ -1187,30 +1309,37 @@
     const LOCAL_DEMO_KEY = 'arskin_manitto_demo_db_v1';
     const ADMIN_PIN_SESSION_KEY = 'arskin_manitto_admin_pin_v1';
 
-    let state = {
-      members: MEMBERS,
-      revealed: [],
-      tempEditUsers: [],
-      responses: []
-    };
-
+    let state = { members: MEMBERS, revealed: [], tempEditUsers: [], responses: [] };
     let formOX = { gotLetter: '', gaveLetter: '' };
     let photoBase64 = '';
     let photoMime = 'image/jpeg';
     let clearPhotoFlag = false;
     let isEditingMode = false;
+    let lastPreviewScore = -1;
 
     const $ = (id) => document.getElementById(id);
 
-    // -------------------------------------------------------------------------
-    // Helpers
-    // -------------------------------------------------------------------------
     function showToast(msg) {
       const t = $('toast');
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove('show'), 2600);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function shakeEl(el) {
+      if (!el) return;
+      el.classList.remove('shake');
+      void el.offsetWidth;
+      el.classList.add('shake');
+      setTimeout(() => el.classList.remove('shake'), 420);
+    }
+
+    function showSuccessCheck(label = '제출 완료!') {
+      $('success-label').textContent = label;
+      const ov = $('success-overlay');
+      ov.classList.add('show');
+      setTimeout(() => ov.classList.remove('show'), 1150);
     }
 
     function escapeHtml(s) {
@@ -1222,25 +1351,34 @@
     function parseAcrostic(raw) {
       if (!raw) return [];
       if (Array.isArray(raw)) return raw;
-      try {
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
+      try { const p = JSON.parse(raw); return Array.isArray(p) ? p : []; } catch (e) { return []; }
+    }
+
+    function getRewardLabel(score) {
+      const s = Number(score || 0);
+      if (s >= 100) return '50만원';
+      if (s >= 90) return '40만원';
+      if (s >= 80) return '30만원';
+      if (s >= 70) return '20만원';
+      if (s >= 50) return '10만원';
+      return '';
+    }
+
+    function renderDrumScore(val) {
+      return String(val).split('').map(ch => `<span class="drum-digit">${ch}</span>`).join('');
     }
 
     function calcPreviewScore() {
       let s = 0;
       if ($('f-target-drink').value.trim()) s += 2.5;
       if ($('f-target-food').value.trim()) s += 2.5;
-      const lines = Array.from(document.querySelectorAll('.acrostic-input'));
-      if (lines.some(inp => inp.value.trim().length > 0)) s += 5;
-      if (photoBase64 || $('photo-preview-img').getAttribute('src')) {
-        if (!$('photo-preview-wrap').classList.contains('hidden')) s += 10;
-      }
+      if (Array.from(document.querySelectorAll('.acrostic-input')).some(i => i.value.trim())) s += 5;
+      if ((photoBase64 || $('photo-preview-img').getAttribute('src')) && !$('photo-preview-wrap').classList.contains('hidden')) s += 10;
       if (formOX.gaveLetter === 'O') s += 10;
-      $('live-score-preview').textContent = `예상 ${s}점`;
+      if (s !== lastPreviewScore) {
+        lastPreviewScore = s;
+        $('live-score-preview').innerHTML = `예상 <span class="drum-score">${renderDrumScore(s)}</span>점`;
+      }
     }
 
     function calcProgress() {
@@ -1259,57 +1397,43 @@
       ];
       const pct = Math.round((checks.filter(Boolean).length / checks.length) * 100);
       $('progress-label').textContent = pct + '%';
+      $('progress-ring-num').textContent = pct;
       $('progress-fill').style.width = pct + '%';
+      const circ = 2 * Math.PI * 16;
+      $('progress-ring').style.strokeDashoffset = circ * (1 - pct / 100);
     }
 
-    function getCurrentUser() {
-      return localStorage.getItem(LOCAL_USER_KEY) || '';
-    }
-
+    function getCurrentUser() { return localStorage.getItem(LOCAL_USER_KEY) || ''; }
     function getMyResponse() {
       const me = getCurrentUser();
-      if (!me) return null;
-      return state.responses.find(r => r.name === me) || null;
+      return me ? (state.responses.find(r => r.name === me) || null) : null;
     }
+    function isDemoMode() { return !API_URL; }
 
-    function isDemoMode() {
-      return !API_URL;
-    }
-
-    // -------------------------------------------------------------------------
-    // Demo Mode Storage (localStorage fallback before Apps Script URL is set)
-    // -------------------------------------------------------------------------
     function loadDemoState() {
       const raw = localStorage.getItem(LOCAL_DEMO_KEY);
       if (raw) {
-        try {
-          state = JSON.parse(raw);
-          recalcDemoScores();
-          return;
-        } catch (e) {}
+        try { state = JSON.parse(raw); recalcDemoScores(); return; } catch (e) {}
       }
       state = { members: MEMBERS, revealed: [], tempEditUsers: [], responses: [] };
     }
-
     function saveDemoState() {
       recalcDemoScores();
       localStorage.setItem(LOCAL_DEMO_KEY, JSON.stringify(state));
     }
-
     function recalcDemoScores() {
-      const revealedSet = new Set(state.revealed || []);
+      const revSet = new Set(state.revealed || []);
       const byName = {};
       (state.responses || []).forEach(r => { byName[r.name] = r; });
       (state.responses || []).forEach(r => {
         let base = 0;
         if (r.targetDrink) base += 2.5;
         if (r.targetFood) base += 2.5;
-        const arr = parseAcrostic(r.acrostic);
-        if (arr.some(x => String(x.text || '').trim())) base += 5;
+        if (parseAcrostic(r.acrostic).some(x => String(x.text || '').trim())) base += 5;
         if (r.photoUrl) base += 10;
         if (r.gaveLetter === 'O') base += 10;
         let noteScore = 0;
-        if (revealedSet.has(r.name) && r.pickedManitto && byName[r.pickedManitto]) {
+        if (revSet.has(r.name) && r.pickedManitto && byName[r.pickedManitto]) {
           noteScore = Number(byName[r.pickedManitto].gotNotesCount) || 0;
         }
         let bonus = 0;
@@ -1321,10 +1445,10 @@
       });
     }
 
-    // -------------------------------------------------------------------------
-    // API Layer
-    // -------------------------------------------------------------------------
-    async function fetchState() {
+    async function fetchState(showSkeleton = false) {
+      if (showSkeleton && !$('view-board').classList.contains('hidden')) {
+        $('scoreboard-list').innerHTML = '<div class="skel" style="margin-bottom:10px;"></div><div class="skel" style="width:72%;"></div>';
+      }
       if (isDemoMode()) {
         loadDemoState();
         $('demo-banner').classList.remove('hidden');
@@ -1348,9 +1472,7 @@
     }
 
     async function postAction(payload) {
-      if (isDemoMode()) {
-        return handleDemoAction(payload);
-      }
+      if (isDemoMode()) return handleDemoAction(payload);
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1373,43 +1495,28 @@
       if (p.action === 'submit') {
         const idx = state.responses.findIndex(r => r.name === p.name);
         const existing = idx >= 0 ? state.responses[idx] : null;
-        const canEdit = (state.tempEditUsers || []).includes(p.name);
-        if (existing && !canEdit) throw new Error('이미 제출 완료된 이름입니다.');
+        if (existing && !(state.tempEditUsers || []).includes(p.name)) throw new Error('이미 제출 완료된 이름입니다.');
         const rec = {
-          name: p.name,
-          favFood: p.favFood,
-          favDrink: p.favDrink,
-          guessMyManitto: p.guessMyManitto,
-          gotLetter: p.gotLetter,
-          gotNotesCount: Number(p.gotNotesCount) || 0,
-          pickedManitto: p.pickedManitto,
-          targetDrink: p.targetDrink,
-          targetFood: p.targetFood,
-          acrostic: p.acrostic,
+          name: p.name, favFood: p.favFood, favDrink: p.favDrink, guessMyManitto: p.guessMyManitto,
+          gotLetter: p.gotLetter, gotNotesCount: Number(p.gotNotesCount) || 0, pickedManitto: p.pickedManitto,
+          targetDrink: p.targetDrink, targetFood: p.targetFood, acrostic: p.acrostic,
           photoUrl: p.photoBase64 ? p.photoBase64 : (p.clearPhoto ? '' : (existing ? existing.photoUrl : '')),
-          gaveLetter: p.gaveLetter,
-          bonus98: existing ? existing.bonus98 : '',
-          bonus99: existing ? existing.bonus99 : '',
-          baseScore: 0, noteScore: 0, totalScore: 0,
-          updatedAt: new Date().toISOString()
+          gaveLetter: p.gaveLetter, bonus98: existing ? existing.bonus98 : '', bonus99: existing ? existing.bonus99 : '',
+          baseScore: 0, noteScore: 0, totalScore: 0, updatedAt: new Date().toISOString()
         };
-        if (idx >= 0) state.responses[idx] = rec;
-        else state.responses.push(rec);
+        if (idx >= 0) state.responses[idx] = rec; else state.responses.push(rec);
         saveDemoState();
         return { ok: true };
       }
       if (p.action === 'claim_bonus') {
         const r = state.responses.find(x => x.name === p.name);
-        if (!r) throw new Error('응답이 없습니다.');
-        if (!state.revealed.includes(p.name)) throw new Error('아직 공개되지 않았습니다.');
+        if (!r || !state.revealed.includes(p.name)) throw new Error('아직 공개되지 않았습니다.');
         if (r[p.field]) throw new Error('이미 선택 완료된 항목입니다.');
         r[p.field] = p.value;
         saveDemoState();
         return { ok: true };
       }
-      if (p.action === 'admin_verify') {
-        return { ok: String(p.pin) === '1218' };
-      }
+      if (p.action === 'admin_verify') return { ok: String(p.pin) === '1218' };
       if (p.action === 'admin_toggle_reveal') {
         const set = new Set(state.revealed);
         if (p.revealed) set.add(p.name); else set.delete(p.name);
@@ -1432,54 +1539,42 @@
       return { ok: true };
     }
 
-    // -------------------------------------------------------------------------
-    // Confetti
-    // -------------------------------------------------------------------------
+    /* #104 Confetti Burst */
     function fireConfetti() {
       const canvas = $('confetti-canvas');
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      const colors = ['#7867E4', '#A799F6', '#D5CCF9', '#F6C9E0', '#96E2D6', '#FBE094'];
-      const pieces = Array.from({ length: 120 }, () => ({
-        x: Math.random() * canvas.width,
-        y: -20 - Math.random() * canvas.height * 0.4,
-        w: 6 + Math.random() * 6,
-        h: 8 + Math.random() * 6,
+      const colors = ['#7867E4', '#A799F6', '#18181B', '#E4E4E7', '#C8C0F8'];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: canvas.width * (0.2 + Math.random() * 0.6),
+        y: canvas.height * 0.35,
+        w: 6 + Math.random() * 5,
+        h: 7 + Math.random() * 6,
         color: colors[Math.floor(Math.random() * colors.length)],
-        vx: (Math.random() - 0.5) * 4.5,
-        vy: 3.5 + Math.random() * 4.5,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -10 - Math.random() * 9,
+        g: 0.38,
         rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.25
+        vrot: (Math.random() - 0.5) * 0.28
       }));
-
       let frames = 0;
       function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         pieces.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.rot += p.vrot;
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          p.vy += p.g; p.x += p.vx; p.y += p.vy; p.vx *= 0.985; p.rot += p.vrot;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
           ctx.restore();
         });
-        frames++;
-        if (frames < 130) requestAnimationFrame(draw);
+        if (++frames < 120) requestAnimationFrame(draw);
         else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
       requestAnimationFrame(draw);
     }
 
-    // -------------------------------------------------------------------------
-    // Survey UI Builders
-    // -------------------------------------------------------------------------
     function populateSelects() {
-      const dl = $('member-datalist');
-      dl.innerHTML = MEMBERS.map(m => `<option value="${m}"></option>`).join('');
+      $('member-datalist').innerHTML = MEMBERS.map(m => `<option value="${m}"></option>`).join('');
       const optHtml = '<option value="">선택해 주세요</option>' + MEMBERS.map(m => `<option value="${m}">${m}</option>`).join('');
       $('f-guess').innerHTML = optHtml;
       $('f-picked').innerHTML = optHtml;
@@ -1489,17 +1584,12 @@
       const container = $('acrostic-container');
       const chars = Array.from(String(name || '').trim());
       if (!chars.length) {
-        container.innerHTML = '<div class="acrostic-empty">위에서 <b>내가 뽑은 마니또</b>를 선택하면 삼행시 칸이 자동으로 생겨요!</div>';
+        container.innerHTML = '<div class="acrostic-empty">위에서 <b>내가 뽑은 마니또</b>를 선택하면 삼행시 칸이 자동으로 생겨요.</div>';
         return;
       }
       container.innerHTML = chars.map((ch, idx) => {
         const val = (existingArr[idx] && existingArr[idx].text) ? existingArr[idx].text : '';
-        return `
-          <div class="acrostic-row">
-            <div class="acrostic-char">${escapeHtml(ch)}</div>
-            <input type="text" class="acrostic-input" data-char="${escapeHtml(ch)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(ch)}으로 시작하는 한 줄" />
-          </div>
-        `;
+        return `<div class="acrostic-row"><div class="acrostic-char">${escapeHtml(ch)}</div><input type="text" class="acrostic-input" data-char="${escapeHtml(ch)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(ch)}으로 시작하는 한 줄" /></div>`;
       }).join('');
       container.querySelectorAll('.acrostic-input').forEach(inp => {
         inp.addEventListener('input', () => { calcPreviewScore(); calcProgress(); });
@@ -1515,21 +1605,30 @@
             const max = 960;
             let w = img.width, h = img.height;
             if (w > max || h > max) {
-              if (w > h) { h = Math.round(h * max / w); w = max; }
-              else { w = Math.round(w * max / h); h = max; }
+              if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; }
             }
             const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
+            canvas.width = w; canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
             resolve(canvas.toDataURL('image/jpeg', 0.76));
           };
-          img.onerror = reject;
-          img.src = e.target.result;
+          img.onerror = reject; img.src = e.target.result;
         };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+        reader.onerror = reject; reader.readAsDataURL(file);
       });
+    }
+
+    function setSegValue(segId, val) {
+      const seg = $(segId);
+      if (!seg) return;
+      if (!val) {
+        seg.classList.remove('has-val');
+        seg.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        return;
+      }
+      seg.classList.add('has-val');
+      seg.dataset.idx = val === 'O' ? '0' : '1';
+      seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.val === val));
     }
 
     function fillSurveyFromRecord(r) {
@@ -1537,18 +1636,16 @@
       $('f-fav-food').value = r.favFood || '';
       $('f-fav-drink').value = r.favDrink || '';
       $('f-guess').value = r.guessMyManitto || '';
-      $('f-got-notes').value = r.gotNotesCount ?? '';
+      const cnt = Math.max(0, Number(r.gotNotesCount) || 0);
+      $('f-got-notes').value = cnt;
+      $('step-val').textContent = cnt + '장';
       $('f-picked').value = r.pickedManitto || '';
       $('f-target-drink').value = r.targetDrink || '';
       $('f-target-food').value = r.targetFood || '';
       formOX.gotLetter = r.gotLetter || '';
       formOX.gaveLetter = r.gaveLetter || '';
-      document.querySelectorAll('.ox-group').forEach(g => {
-        const t = g.dataset.target;
-        g.querySelectorAll('.ox-btn').forEach(b => {
-          b.classList.toggle('active', b.dataset.val === formOX[t]);
-        });
-      });
+      setSegValue('seg-gotLetter', formOX.gotLetter);
+      setSegValue('seg-gaveLetter', formOX.gaveLetter);
       renderAcrosticInputs(r.pickedManitto, parseAcrostic(r.acrostic));
       if (r.photoUrl) {
         $('photo-preview-img').src = r.photoUrl;
@@ -1556,19 +1653,12 @@
       } else {
         $('photo-preview-wrap').classList.add('hidden');
       }
-      photoBase64 = '';
-      clearPhotoFlag = false;
-      calcPreviewScore();
-      calcProgress();
+      photoBase64 = ''; clearPhotoFlag = false;
+      calcPreviewScore(); calcProgress();
     }
 
-    // -------------------------------------------------------------------------
-    // Board Rendering
-    // -------------------------------------------------------------------------
     function renderAll() {
-      const me = getCurrentUser();
       const myRec = getMyResponse();
-
       if (myRec && !isEditingMode) {
         $('view-survey').classList.add('hidden');
         $('view-board').classList.remove('hidden');
@@ -1580,41 +1670,21 @@
         $('view-survey').classList.remove('hidden');
         $('view-board').classList.add('hidden');
       }
-
-      if (sessionStorage.getItem(ADMIN_PIN_SESSION_KEY)) {
-        renderAdminLists();
-      }
+      if (sessionStorage.getItem(ADMIN_PIN_SESSION_KEY)) renderAdminLists();
     }
 
     function renderCircles() {
-      const revealedSet = new Set(state.revealed || []);
-      $('reveal-count').textContent = `${revealedSet.size} / ${MEMBERS.length} 공개`;
-
-      const grid = $('circles-grid');
-      grid.innerHTML = MEMBERS.map(name => {
-        const isRev = revealedSet.has(name);
-        if (isRev) {
-          return `
-            <button type="button" class="circle-item" data-person="${escapeHtml(name)}">
-              <div class="circle-avatar revealed">${escapeHtml(name)}</div>
-              <span class="circle-caption revealed">공개됨</span>
-            </button>
-          `;
-        }
-        return `
-          <button type="button" class="circle-item" data-locked="1">
-            <div class="circle-avatar locked">?</div>
-            <span class="circle-caption">대기중</span>
-          </button>
-        `;
+      const revSet = new Set(state.revealed || []);
+      $('reveal-count').textContent = `${revSet.size} / ${MEMBERS.length} 공개`;
+      $('circles-grid').innerHTML = MEMBERS.map(name => {
+        const isRev = revSet.has(name);
+        return isRev
+          ? `<button type="button" class="circle-item" data-person="${escapeHtml(name)}"><div class="circle-avatar revealed">${escapeHtml(name)}</div><span class="circle-caption revealed">공개됨</span></button>`
+          : `<button type="button" class="circle-item" data-locked="1"><div class="circle-avatar locked">?</div><span class="circle-caption">대기중</span></button>`;
       }).join('');
-
-      grid.querySelectorAll('.circle-item').forEach(btn => {
+      $('circles-grid').querySelectorAll('.circle-item').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (btn.dataset.locked) {
-            showToast('발표 후 공개되면 확인할 수 있어요!');
-            return;
-          }
+          if (btn.dataset.locked) return showToast('발표 후 공개되면 열 수 있어요');
           openDetailSheet(btn.dataset.person);
         });
       });
@@ -1624,58 +1694,39 @@
       const isRev = (state.revealed || []).includes(myRec.name);
       const badge = $('bonus-state-badge');
       badge.textContent = isRev ? '선택 가능' : '공개 대기중';
+      badge.classList.toggle('shimmer-text', !isRev);
 
       const items = [
         { field: 'bonus98', num: '98', title: '마니또 상대방에게 정체 들키지 않기', pts: 40, oLabel: 'O 안 들킴 (+40점)', xLabel: 'X 들킴 (0점)' },
         { field: 'bonus99', num: '99', title: '본인의 마니또 맞히기', pts: 30, oLabel: 'O 정답 (+30점)', xLabel: 'X 오답 (0점)' }
       ];
-
       $('bonus-container').innerHTML = items.map(it => {
         const val = myRec[it.field] || '';
         const locked = !isRev || !!val;
-        const statusCls = val ? 'done' : (isRev ? 'ready' : '');
         const statusText = val ? (val === 'O' ? `완료 (+${it.pts}점)` : '완료 (0점)') : (isRev ? '1회 선택 가능' : '공개 후 활성');
-
         return `
-          <div class="bonus-card ${val ? 'done' : ''}">
+          <div class="bonus-card">
             <div class="bonus-head">
               <div class="bonus-title">${it.num}. ${it.title}</div>
-              <div class="bonus-status ${statusCls}">${statusText}</div>
+              <div class="bonus-status ${val ? 'done' : ''}">${statusText}</div>
             </div>
             <div class="bonus-btns">
               <button type="button" class="bonus-btn ${val === 'O' ? 'chosen' : ''}" data-field="${it.field}" data-val="O" ${locked ? 'disabled' : ''}>${it.oLabel}</button>
               <button type="button" class="bonus-btn ${val === 'X' ? 'chosen' : ''}" data-field="${it.field}" data-val="X" ${locked ? 'disabled' : ''}>${it.xLabel}</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
-
       $('bonus-container').querySelectorAll('.bonus-btn:not(:disabled)').forEach(btn => {
         btn.addEventListener('click', async () => {
-          const field = btn.dataset.field;
-          const val = btn.dataset.val;
           try {
             btn.disabled = true;
-            await postAction({ action: 'claim_bonus', name: myRec.name, field, value: val });
-            if (val === 'O') fireConfetti();
-            showToast(val === 'O' ? '점수 반영 완료! 이제 변경할 수 없어요.' : '기록 완료! 이제 변경할 수 없어요.');
+            await postAction({ action: 'claim_bonus', name: myRec.name, field: btn.dataset.field, value: btn.dataset.val });
+            if (btn.dataset.val === 'O') { fireConfetti(); showSuccessCheck(`+${btn.dataset.field === 'bonus98' ? 40 : 30}점 반영!`); }
+            else showToast('기록 완료! 이제 변경할 수 없어요.');
             renderAll();
-          } catch (err) {
-            showToast(err.message);
-            renderAll();
-          }
+          } catch (err) { showToast(err.message); renderAll(); }
         });
       });
-    }
-
-    function getRewardLabel(score) {
-      const s = Number(score || 0);
-      if (s >= 100) return '50만원';
-      if (s >= 90) return '40만원';
-      if (s >= 80) return '30만원';
-      if (s >= 70) return '20만원';
-      if (s >= 50) return '10만원';
-      return '';
     }
 
     function renderScoreboard() {
@@ -1685,32 +1736,28 @@
         $('scoreboard-list').innerHTML = '<div class="acrostic-empty">아직 제출한 분이 없어요.</div>';
         return;
       }
-      const revealedSet = new Set(state.revealed || []);
+      const revSet = new Set(state.revealed || []);
       $('scoreboard-list').innerHTML = list.map((r, i) => {
         const reward = getRewardLabel(r.totalScore);
         return `
-        <div class="rank-row">
-          <div class="rank-left">
-            <span class="rank-num ${i < 3 ? 'top' : ''}">${i + 1}</span>
-            <span class="rank-name">${escapeHtml(r.name)}</span>
-            ${revealedSet.has(r.name) ? '<span class="rank-badge">공개</span>' : ''}
-            ${reward ? `<span class="rank-badge" style="background:var(--ok-soft);color:var(--ok);">시술권 ${reward}</span>` : ''}
-          </div>
-          <span class="rank-score">${Number(r.totalScore || 0)}점</span>
-        </div>
-      `;
+          <div class="rank-row">
+            <div class="rank-left">
+              <span class="rank-num ${i < 3 ? 'top' : ''}">${i + 1}</span>
+              <span class="rank-name">${escapeHtml(r.name)}</span>
+              ${revSet.has(r.name) ? '<span class="rank-badge">공개</span>' : ''}
+              ${reward ? `<span class="rank-badge">시술권 ${reward}</span>` : ''}
+            </div>
+            <span class="rank-score">${Number(r.totalScore || 0)}점</span>
+          </div>`;
       }).join('');
     }
 
     function renderMySummary(r) {
-      const canTempEdit = (state.tempEditUsers || []).includes(r.name);
-      $('edit-lock-badge').textContent = canTempEdit ? '임시 수정 열림' : '수정 잠금';
-      $('edit-lock-badge').style.color = canTempEdit ? 'var(--ok)' : 'var(--text-muted)';
-      $('temp-edit-action').classList.toggle('hidden', !canTempEdit);
-
+      const canEdit = (state.tempEditUsers || []).includes(r.name);
+      $('edit-lock-badge').textContent = canEdit ? '임시 수정 열림' : '수정 잠금';
+      $('temp-edit-action').classList.toggle('hidden', !canEdit);
       const acr = parseAcrostic(r.acrostic).map(x => `${x.char} : ${x.text || '-'}`).join('\n') || '-';
       const isRev = (state.revealed || []).includes(r.name);
-
       const rows = [
         ['1. 이름', r.name],
         ['2. 좋아하는 음식', r.favFood || '-'],
@@ -1726,13 +1773,7 @@
         ['10. 손편지 전달', `${r.gaveLetter || '-'} (${r.gaveLetter === 'O' ? 10 : 0}점)`],
         ['11. 데일리 칭찬 쪽지', isRev ? `${r.noteScore || 0}점` : '공개 후 자동 반영']
       ];
-
-      $('my-summary-list').innerHTML = rows.map(([k, v]) => `
-        <div class="ro-row">
-          <span class="ro-k">${escapeHtml(k)}</span>
-          <span class="ro-v">${escapeHtml(v)}</span>
-        </div>
-      `).join('');
+      $('my-summary-list').innerHTML = rows.map(([k, v]) => `<div class="ro-row"><span class="ro-k">${escapeHtml(k)}</span><span class="ro-v">${escapeHtml(v)}</span></div>`).join('');
     }
 
     function openDetailSheet(name) {
@@ -1740,46 +1781,67 @@
       if (!r) {
         $('detail-sheet-body').innerHTML = `<h3 style="margin:0 0 8px;">${escapeHtml(name)}</h3><p class="helper">아직 설문을 제출하지 않았어요.</p>`;
       } else {
+        const reward = getRewardLabel(r.totalScore);
         const acr = parseAcrostic(r.acrostic).map(x => `${x.char} : ${x.text || '-'}`).join('\n') || '-';
         $('detail-sheet-body').innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-            <div>
-              <h3 style="margin:0;font-size:20px;font-weight:800;">${escapeHtml(r.name)}</h3>
-              <p class="helper" style="margin:3px 0 0;">뽑은 마니또: <b style="color:var(--purple-deep);">${escapeHtml(r.pickedManitto || '-')}</b></p>
-            </div>
-            <div style="text-align:right;">
-              <span class="pt-chip" style="font-size:14px;padding:6px 12px;">총 ${Number(r.totalScore || 0)}점</span>
-              ${getRewardLabel(r.totalScore) ? `<div style="font-size:11.5px;font-weight:700;color:var(--ok);margin-top:5px;">시술금액권 ${getRewardLabel(r.totalScore)}</div>` : ''}
+          <div class="tilt-stage">
+            <div class="tilt-card" id="tilt-pass">
+              <div class="tilt-glare"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <span style="font-size:11.5px;font-weight:600;opacity:0.7;">ARSKIN MANITTO 2026</span>
+                <span style="font-size:12px;font-weight:700;">${reward ? `시술금액권 ${reward}` : '미션 진행'}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+                <div>
+                  <div style="font-size:22px;font-weight:800;letter-spacing:-0.02em;">${escapeHtml(r.name)}</div>
+                  <div style="font-size:13px;opacity:0.8;margin-top:4px;">뽑은 마니또 · <b>${escapeHtml(r.pickedManitto || '-')}</b></div>
+                </div>
+                <div style="font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;">${Number(r.totalScore || 0)}<span style="font-size:14px;font-weight:600;opacity:0.75;">점</span></div>
+              </div>
             </div>
           </div>
-          ${r.photoUrl ? `<img src="${escapeHtml(r.photoUrl)}" alt="파파라치 사진" style="width:100%;max-height:300px;object-fit:cover;border-radius:14px;margin-bottom:12px;" />` : ''}
+          ${r.photoUrl ? `<img src="${escapeHtml(r.photoUrl)}" alt="파파라치 사진" style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;margin-bottom:12px;" />` : ''}
           <div class="ro-row"><span class="ro-k">6. 알아낸 스벅 음료</span><span class="ro-v">${escapeHtml(r.targetDrink || '-')}</span></div>
           <div class="ro-row"><span class="ro-k">7. 알아낸 음식</span><span class="ro-v">${escapeHtml(r.targetFood || '-')}</span></div>
           <div class="ro-row"><span class="ro-k">8. 삼행시</span><span class="ro-v">${escapeHtml(acr)}</span></div>
           <div class="ro-row"><span class="ro-k">10. 손편지 전달</span><span class="ro-v">${escapeHtml(r.gaveLetter || '-')}</span></div>
           <div class="ro-row"><span class="ro-k">11. 칭찬 쪽지 점수</span><span class="ro-v">${Number(r.noteScore || 0)}점</span></div>
           <div class="ro-row"><span class="ro-k">98. 안 들킴 (40점)</span><span class="ro-v">${r.bonus98 || '대기'}</span></div>
-          <div class="ro-row"><span class="ro-k">99. 마니또 맞힘 (30점)</span><span class="ro-v">${r.bonus99 || '대기'}</span></div>
-        `;
+          <div class="ro-row"><span class="ro-k">99. 마니또 맞힘 (30점)</span><span class="ro-v">${r.bonus99 || '대기'}</span></div>`;
+        bindTiltCard();
       }
       $('backdrop').classList.add('open');
       $('detail-sheet').classList.add('open');
     }
 
-    // -------------------------------------------------------------------------
-    // Admin Drawer
-    // -------------------------------------------------------------------------
+    /* #101 3D Tilt */
+    function bindTiltCard() {
+      const card = $('tilt-pass');
+      if (!card) return;
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        const rx = (0.5 - py) * 14;
+        const ry = (px - 0.5) * 16;
+        card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+        card.style.setProperty('--gx', `${px * 100}%`);
+        card.style.setProperty('--gy', `${py * 100}%`);
+      });
+      card.addEventListener('pointerleave', () => { card.style.transform = 'rotateX(0) rotateY(0)'; });
+    }
+
     function openDrawer() {
       $('backdrop').classList.add('open');
       $('admin-drawer').classList.add('open');
-      const savedPin = sessionStorage.getItem(ADMIN_PIN_SESSION_KEY);
-      if (savedPin) {
+      if (sessionStorage.getItem(ADMIN_PIN_SESSION_KEY)) {
         $('admin-lock-screen').classList.add('hidden');
         $('admin-panel').classList.remove('hidden');
         renderAdminLists();
       } else {
         $('admin-lock-screen').classList.remove('hidden');
         $('admin-panel').classList.add('hidden');
+        setTimeout(() => document.querySelector('.otp-box[data-otp="0"]')?.focus(), 220);
       }
     }
 
@@ -1790,13 +1852,13 @@
     }
 
     function renderAdminLists() {
-      const revealedSet = new Set(state.revealed || []);
+      const revSet = new Set(state.revealed || []);
       const editSet = new Set(state.tempEditUsers || []);
       const byName = {};
       (state.responses || []).forEach(r => { byName[r.name] = r; });
 
       $('admin-reveal-list').innerHTML = MEMBERS.map(name => {
-        const isRev = revealedSet.has(name);
+        const isRev = revSet.has(name);
         const rec = byName[name];
         return `
           <div class="admin-row">
@@ -1804,9 +1866,8 @@
               <div class="admin-name">${escapeHtml(name)}</div>
               <div class="admin-sub">${rec ? `제출 완료 · ${rec.totalScore || 0}점` : '미제출'}</div>
             </div>
-            <button type="button" class="pill-toggle ${isRev ? 'on' : ''}" data-act="reveal" data-name="${escapeHtml(name)}" data-next="${isRev ? '0' : '1'}">${isRev ? '공개됨' : '공개하기'}</button>
-          </div>
-        `;
+            <button type="button" class="switch ${isRev ? 'on' : ''}" data-act="reveal" data-name="${escapeHtml(name)}" data-next="${isRev ? '0' : '1'}" aria-label="${escapeHtml(name)} 공개 토글"></button>
+          </div>`;
       }).join('');
 
       $('admin-perms-list').innerHTML = MEMBERS.map(name => {
@@ -1817,12 +1878,11 @@
               <div class="admin-name">${escapeHtml(name)}</div>
               <div class="admin-sub">${isOn ? '임시 수정 허용 중' : '수정 잠금'}</div>
             </div>
-            <button type="button" class="pill-toggle ${isOn ? 'on' : ''}" data-act="edit" data-name="${escapeHtml(name)}" data-next="${isOn ? '0' : '1'}">${isOn ? 'ON' : 'OFF'}</button>
-          </div>
-        `;
+            <button type="button" class="switch ${isOn ? 'on' : ''}" data-act="edit" data-name="${escapeHtml(name)}" data-next="${isOn ? '0' : '1'}" aria-label="${escapeHtml(name)} 임시 수정 토글"></button>
+          </div>`;
       }).join('');
 
-      $('admin-drawer').querySelectorAll('.pill-toggle[data-act]').forEach(btn => {
+      $('admin-drawer').querySelectorAll('.switch[data-act]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const pin = sessionStorage.getItem(ADMIN_PIN_SESSION_KEY);
           const name = btn.dataset.name;
@@ -1837,40 +1897,46 @@
               showToast(`${name}님 임시 수정 ${next ? '허용' : '해제'}`);
             }
             renderAll();
-          } catch (err) {
-            showToast(err.message);
-          }
+          } catch (err) { showToast(err.message); }
         });
       });
     }
 
-    // -------------------------------------------------------------------------
-    // Events
-    // -------------------------------------------------------------------------
     function bindEvents() {
-      // OX buttons
-      document.querySelectorAll('.ox-group').forEach(group => {
-        const target = group.dataset.target;
-        group.querySelectorAll('.ox-btn').forEach(btn => {
+      // #103 Sliding pill O/X
+      document.querySelectorAll('.seg-pill[data-target]').forEach(seg => {
+        const target = seg.dataset.target;
+        seg.querySelectorAll('button').forEach(btn => {
           btn.addEventListener('click', () => {
             formOX[target] = btn.dataset.val;
-            group.querySelectorAll('.ox-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+            setSegValue(seg.id, formOX[target]);
             calcPreviewScore();
             calcProgress();
           });
         });
       });
 
+      // #16 Stepper
+      const updateStep = (delta) => {
+        const cur = Math.max(0, Math.min(99, (parseInt($('f-got-notes').value, 10) || 0) + delta));
+        $('f-got-notes').value = cur;
+        $('step-val').textContent = cur + '장';
+      };
+      $('step-minus').addEventListener('click', () => updateStep(-1));
+      $('step-plus').addEventListener('click', () => updateStep(1));
+
+      // #24 Accordion
+      document.querySelectorAll('[data-acc]').forEach(btn => {
+        btn.addEventListener('click', () => $(btn.dataset.acc).classList.toggle('acc-open'));
+      });
+
       // Picked manitto -> dynamic acrostic
       $('f-picked').addEventListener('change', (e) => {
         renderAcrosticInputs(e.target.value);
-        calcPreviewScore();
-        calcProgress();
+        calcPreviewScore(); calcProgress();
       });
 
-      // Live progress/score listeners
-      ['f-name', 'f-fav-food', 'f-fav-drink', 'f-guess', 'f-got-notes', 'f-target-drink', 'f-target-food'].forEach(id => {
+      ['f-name', 'f-fav-food', 'f-fav-drink', 'f-guess', 'f-target-drink', 'f-target-food'].forEach(id => {
         $(id).addEventListener('input', () => { calcPreviewScore(); calcProgress(); });
         $(id).addEventListener('change', () => { calcPreviewScore(); calcProgress(); });
       });
@@ -1884,79 +1950,58 @@
           clearPhotoFlag = false;
           $('photo-preview-img').src = photoBase64;
           $('photo-preview-wrap').classList.remove('hidden');
-          calcPreviewScore();
-          calcProgress();
+          calcPreviewScore(); calcProgress();
           showToast('사진이 첨부됐어요 (+10점)');
-        } catch (err) {
-          showToast('사진 처리에 실패했어요.');
-        }
+        } catch (err) { showToast('사진 처리에 실패했어요'); }
       });
 
       $('btn-remove-photo').addEventListener('click', () => {
-        photoBase64 = '';
-        clearPhotoFlag = true;
-        $('f-photo').value = '';
+        photoBase64 = ''; clearPhotoFlag = true; $('f-photo').value = '';
         $('photo-preview-img').removeAttribute('src');
         $('photo-preview-wrap').classList.add('hidden');
-        calcPreviewScore();
-        calcProgress();
+        calcPreviewScore(); calcProgress();
       });
 
       // Submit
       $('survey-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = $('f-name').value.trim();
-        if (!name) return showToast('1번 이름을 입력해 주세요.');
-        if (!MEMBERS.includes(name)) return showToast('명단에 있는 11명 이름으로 정확히 입력해 주세요.');
-        if (!$('f-fav-food').value.trim()) return showToast('2번 좋아하는 음식을 입력해 주세요.');
-        if (!$('f-fav-drink').value.trim()) return showToast('3번 스타벅스 음료를 입력해 주세요.');
-        if (!$('f-guess').value) return showToast('4번 생각하는 마니또를 선택해 주세요.');
-        if (!formOX.gotLetter) return showToast('5번 편지 수령 여부를 골라 주세요.');
-        if (!$('f-picked').value) return showToast('3-1번 내가 뽑은 마니또를 선택해 주세요.');
-        if (!formOX.gaveLetter) return showToast('10번 손편지 전달 여부를 골라 주세요.');
+        if (!name || !MEMBERS.includes(name)) { shakeEl($('f-name')); return showToast('명단에 있는 11명 이름으로 정확히 입력해 주세요'); }
+        if (!$('f-fav-food').value.trim()) { shakeEl($('f-fav-food')); return showToast('2번 좋아하는 음식을 입력해 주세요'); }
+        if (!$('f-fav-drink').value.trim()) { shakeEl($('f-fav-drink')); return showToast('3번 스타벅스 음료를 입력해 주세요'); }
+        if (!$('f-guess').value) { shakeEl($('f-guess')); return showToast('4번 생각하는 마니또를 선택해 주세요'); }
+        if (!formOX.gotLetter) { shakeEl($('seg-gotLetter')); return showToast('5번 편지 수령 여부를 골라 주세요'); }
+        if (!$('f-picked').value) { shakeEl($('f-picked')); return showToast('3-1번 내가 뽑은 마니또를 선택해 주세요'); }
+        if (!formOX.gaveLetter) { shakeEl($('seg-gaveLetter')); return showToast('10번 손편지 전달 여부를 골라 주세요'); }
 
         const acrostic = Array.from(document.querySelectorAll('.acrostic-input')).map(inp => ({
-          char: inp.dataset.char,
-          text: inp.value.trim()
+          char: inp.dataset.char, text: inp.value.trim()
         }));
 
         const btn = $('btn-submit');
-        btn.disabled = true;
-        btn.textContent = '제출 중...';
-
+        btn.disabled = true; btn.textContent = '제출 중...';
         try {
           await postAction({
-            action: 'submit',
-            name,
-            favFood: $('f-fav-food').value.trim(),
-            favDrink: $('f-fav-drink').value.trim(),
-            guessMyManitto: $('f-guess').value,
-            gotLetter: formOX.gotLetter,
-            gotNotesCount: Number($('f-got-notes').value) || 0,
-            pickedManitto: $('f-picked').value,
-            targetDrink: $('f-target-drink').value.trim(),
-            targetFood: $('f-target-food').value.trim(),
-            acrostic: JSON.stringify(acrostic),
-            photoBase64,
-            photoMime,
-            clearPhoto: clearPhotoFlag,
+            action: 'submit', name,
+            favFood: $('f-fav-food').value.trim(), favDrink: $('f-fav-drink').value.trim(),
+            guessMyManitto: $('f-guess').value, gotLetter: formOX.gotLetter,
+            gotNotesCount: Number($('f-got-notes').value) || 0, pickedManitto: $('f-picked').value,
+            targetDrink: $('f-target-drink').value.trim(), targetFood: $('f-target-food').value.trim(),
+            acrostic: JSON.stringify(acrostic), photoBase64, photoMime, clearPhoto: clearPhotoFlag,
             gaveLetter: formOX.gaveLetter
           });
           localStorage.setItem(LOCAL_USER_KEY, name);
           isEditingMode = false;
           fireConfetti();
-          showToast('제출 완료! 🎉');
-          renderAll();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showSuccessCheck('제출 완료!');
+          setTimeout(() => { renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 750);
         } catch (err) {
           showToast(err.message);
         } finally {
-          btn.disabled = false;
-          btn.textContent = '제출하고 전체 보드 보기';
+          btn.disabled = false; btn.textContent = '제출하고 전체 보드 보기';
         }
       });
 
-      // Temp edit button
       $('btn-temp-edit').addEventListener('click', () => {
         const myRec = getMyResponse();
         if (!myRec) return;
@@ -1966,68 +2011,79 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
-      // Refresh
       $('btn-refresh').addEventListener('click', async () => {
-        await fetchState();
+        const b = $('btn-refresh');
+        b.classList.add('spinning');
+        await fetchState(true);
+        setTimeout(() => b.classList.remove('spinning'), 460);
         showToast('최신 상태로 새로고침했어요');
       });
 
-      // Demo reveal helper
       $('btn-demo-reveal').addEventListener('click', async () => {
         const me = getCurrentUser();
-        if (!me) return showToast('먼저 설문을 제출해 주세요!');
+        if (!me) return showToast('먼저 설문을 제출해 주세요');
         await postAction({ action: 'admin_toggle_reveal', pin: '1218', name: me, revealed: true });
         fireConfetti();
         showToast(`${me}님 테스트 공개 완료!`);
         renderAll();
       });
 
-      // Drawer
       $('btn-open-drawer').addEventListener('click', openDrawer);
       $('btn-close-drawer').addEventListener('click', closeOverlays);
       $('btn-close-sheet').addEventListener('click', closeOverlays);
       $('backdrop').addEventListener('click', closeOverlays);
 
+      // #20 OTP 4-Digit Input auto-advance
+      const otpBoxes = Array.from(document.querySelectorAll('.otp-box'));
+      otpBoxes.forEach((box, idx) => {
+        box.addEventListener('input', () => {
+          box.value = box.value.replace(/\D/g, '').slice(0, 1);
+          if (box.value && idx < otpBoxes.length - 1) otpBoxes[idx + 1].focus();
+          if (otpBoxes.every(b => b.value)) $('btn-admin-unlock').click();
+        });
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !box.value && idx > 0) otpBoxes[idx - 1].focus();
+        });
+      });
+
       $('btn-admin-unlock').addEventListener('click', async () => {
-        const pin = $('admin-pin-input').value.trim();
+        const pin = otpBoxes.map(b => b.value).join('');
+        if (pin.length < 4) { shakeEl($('otp-row')); return showToast('4자리 PIN을 입력해 주세요'); }
         try {
           const res = await postAction({ action: 'admin_verify', pin });
-          if (!res.ok) return showToast('PIN이 맞지 않아요.');
+          if (!res.ok) {
+            shakeEl($('otp-row'));
+            otpBoxes.forEach(b => { b.value = ''; });
+            otpBoxes[0].focus();
+            return showToast('PIN이 맞지 않아요');
+          }
           sessionStorage.setItem(ADMIN_PIN_SESSION_KEY, pin);
           $('admin-lock-screen').classList.add('hidden');
           $('admin-panel').classList.remove('hidden');
           renderAdminLists();
-        } catch (err) {
-          showToast(err.message);
-        }
+        } catch (err) { showToast(err.message); }
       });
 
-      $('admin-drawer').querySelectorAll('.dtab').forEach(tab => {
+      // Drawer sliding pill tabs
+      $('drawer-seg').querySelectorAll('button').forEach(tab => {
         tab.addEventListener('click', () => {
-          $('admin-drawer').querySelectorAll('.dtab').forEach(t => t.classList.remove('active'));
-          tab.classList.add('active');
+          $('drawer-seg').dataset.idx = tab.dataset.idx;
+          $('drawer-seg').querySelectorAll('button').forEach(b => b.classList.toggle('active', b === tab));
           $('tab-reveal').classList.toggle('hidden', tab.dataset.tab !== 'reveal');
           $('tab-perms').classList.toggle('hidden', tab.dataset.tab !== 'perms');
         });
       });
 
       $('btn-reveal-all').addEventListener('click', async () => {
-        const pin = sessionStorage.getItem(ADMIN_PIN_SESSION_KEY);
-        await postAction({ action: 'admin_reveal_all', pin, revealed: true });
-        fireConfetti();
-        renderAll();
-        showToast('11명 전체 공개 완료!');
+        await postAction({ action: 'admin_reveal_all', pin: sessionStorage.getItem(ADMIN_PIN_SESSION_KEY), revealed: true });
+        fireConfetti(); renderAll(); showToast('11명 전체 공개 완료!');
       });
-
       $('btn-hide-all').addEventListener('click', async () => {
-        const pin = sessionStorage.getItem(ADMIN_PIN_SESSION_KEY);
-        await postAction({ action: 'admin_reveal_all', pin, revealed: false });
-        renderAll();
-        showToast('전체 숨김 처리했어요.');
+        await postAction({ action: 'admin_reveal_all', pin: sessionStorage.getItem(ADMIN_PIN_SESSION_KEY), revealed: false });
+        renderAll(); showToast('전체 숨김 처리했어요');
       });
     }
 
-    // Boot
     populateSelects();
     bindEvents();
     fetchState();
