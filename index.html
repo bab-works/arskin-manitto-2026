@@ -1317,6 +1317,10 @@
                 <label class="label" for="f-name">이름</label>
               </div>
               <select id="f-name" required></select>
+              <div id="already-submitted-box" class="hidden" style="margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: #F4F2FD; border: 1px solid #E4DFFB; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                <span style="font-size: 13px; color: #4A3BC0; font-weight: 600;">이미 제출 완료된 이름이에요</span>
+                <button type="button" id="btn-go-my-view" style="flex-shrink: 0; border: 0; border-radius: 8px; padding: 7px 12px; background: #7867E4; color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer;">대기 화면 보기</button>
+              </div>
             </div>
 
             <div class="field">
@@ -2392,6 +2396,26 @@
       // #24 Accordion
       document.querySelectorAll('[data-acc]').forEach(btn => {
         btn.addEventListener('click', () => $(btn.dataset.acc).classList.toggle('acc-open'));
+      });
+
+      // Already submitted helper: let user jump straight to waiting/board view on a new browser
+      function checkAlreadySubmittedName() {
+        const picked = $('f-name').value.trim();
+        const exists = !isEditingMode && picked && state.responses.some(r => r.name === picked);
+        const box = $('already-submitted-box');
+        if (box) {
+          box.classList.toggle('hidden', !exists);
+          const btn = $('btn-go-my-view');
+          if (btn) btn.textContent = isBeforeOpenTime() ? '대기 화면 보기' : '결과 보드 보기';
+        }
+      }
+      $('f-name').addEventListener('change', checkAlreadySubmittedName);
+      $('btn-go-my-view').addEventListener('click', () => {
+        const picked = $('f-name').value.trim();
+        if (!picked) return;
+        localStorage.setItem(LOCAL_USER_KEY, picked);
+        isEditingMode = false;
+        renderAll();
       });
 
       // Picked manitto -> dynamic acrostic
