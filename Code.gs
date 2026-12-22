@@ -87,6 +87,25 @@ function doPost(e) {
       recalcAllScores_();
       return jsonResponse_({ ok: true, ...buildState_() });
     }
+    if (action === 'admin_set_stage') {
+      assertAdmin_(body.pin);
+      const stage = body.stage === 'teaser' ? 'teaser' : (body.stage === 'reveal' ? 'reveal' : '');
+      const name = String(body.name || '').trim();
+      if (!stage || !name) {
+        setConfigValue_('liveStage', null);
+      } else {
+        const live = { name: name, stage: stage, seq: Date.now() };
+        setConfigValue_('liveStage', live);
+        if (stage === 'reveal') {
+          const cfg = getConfig_();
+          const set = new Set(cfg.revealed || []);
+          set.add(name);
+          setConfigValue_('revealed', Array.from(set));
+          recalcAllScores_();
+        }
+      }
+      return jsonResponse_({ ok: true, ...buildState_() });
+    }
     if (action === 'admin_reset_bonus') {
       assertAdmin_(body.pin);
       return jsonResponse_(handleResetBonus_(body.name));
@@ -314,11 +333,12 @@ function ensureSetup_() {
   let cfgSheet = ss.getSheetByName(SHEET_CONFIG);
   if (!cfgSheet) {
     cfgSheet = ss.insertSheet(SHEET_CONFIG);
-    cfgSheet.getRange(1, 1, 5, 2).setValues([
+    cfgSheet.getRange(1, 1, 6, 2).setValues([
       ['key', 'value'],
       ['revealed', '[]'],
       ['tempEditUsers', '[]'],
       ['editRequests', '[]'],
+      ['liveStage', 'null'],
       ['adminPin', DEFAULT_ADMIN_PIN]
     ]);
     cfgSheet.setFrozenRows(1);
@@ -360,12 +380,14 @@ function upsertResponse_(record) {
 function getConfig_() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_CONFIG);
   const data = sheet.getDataRange().getValues();
-  const cfg = { revealed: [], tempEditUsers: [], editRequests: [], adminPin: DEFAULT_ADMIN_PIN };
+  const cfg = { revealed: [], tempEditUsers: [], editRequests: [], liveStage: null, adminPin: DEFAULT_ADMIN_PIN };
   for (let i = 1; i < data.length; i++) {
     const k = data[i][0];
     const v = data[i][1];
     if (k === 'revealed' || k === 'tempEditUsers' || k === 'editRequests') {
       try { cfg[k] = JSON.parse(v || '[]'); } catch (e) { cfg[k] = []; }
+    } else if (k === 'liveStage') {
+      try { cfg.liveStage = v ? JSON.parse(v) : null; } catch (e) { cfg.liveStage = null; }
     } else if (k === 'adminPin') {
       cfg.adminPin = String(v || DEFAULT_ADMIN_PIN);
     }
@@ -401,6 +423,7 @@ function buildState_() {
     revealed: cfg.revealed || [],
     tempEditUsers: cfg.tempEditUsers || [],
     editRequests: cfg.editRequests || [],
+    liveStage: cfg.liveStage || null,
     responses: responses,
     serverTime: new Date().toISOString()
   };

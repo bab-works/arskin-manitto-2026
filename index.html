@@ -1216,6 +1216,137 @@
     .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
     #confetti-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 150; }
+    /* ===== LIVE STAGE SPOTLIGHT & RED-PEN GRADING ===== */
+    .live-stage-overlay {
+      position: fixed; inset: 0; z-index: 950;
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px 14px;
+      background: radial-gradient(circle at 50% 24%, rgba(120,103,228,.22), rgba(18,18,22,.96) 62%);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      opacity: 0; pointer-events: none; transition: opacity .28s ease;
+    }
+    .live-stage-overlay.open { opacity: 1; pointer-events: auto; }
+    .stage-card {
+      width: 100%; max-width: 404px; max-height: 92dvh; overflow-y: auto;
+      background: #fff; border-radius: 28px; padding: 22px 18px 18px;
+      box-shadow: 0 28px 80px rgba(0,0,0,.45);
+      transform: translateY(18px) scale(.97); transition: transform .35s cubic-bezier(.2,.9,.2,1);
+    }
+    .live-stage-overlay.open .stage-card { transform: translateY(0) scale(1); }
+    .stage-eyebrow {
+      text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .06em;
+      color: var(--purple); margin-bottom: 6px;
+    }
+    .stage-sub { text-align: center; font-size: 15px; color: #71717A; font-weight: 600; }
+    .stage-name {
+      text-align: center; font-size: 29px; font-weight: 900; color: #18181B;
+      letter-spacing: -.03em; margin: 2px 0 14px;
+    }
+    .stage-photo-box {
+      position: relative; width: 100%; aspect-ratio: 4/3; border-radius: 18px;
+      overflow: hidden; background: linear-gradient(180deg,#F3F2FA,#E8E5F8);
+      border: 1px solid #E4E4E7; display: flex; align-items: center; justify-content: center;
+      margin-bottom: 14px;
+    }
+    .stage-photo-box img {
+      width: 100%; height: 100%; object-fit: cover;
+      filter: blur(24px) scale(1.08);
+      transition: filter 1.05s cubic-bezier(.2,.8,.2,1), transform 1.05s cubic-bezier(.2,.8,.2,1);
+    }
+    .stage-photo-box.unblur img { filter: blur(0) scale(1); }
+    .stage-photo-empty { font-size: 13px; color: #71717A; font-weight: 600; text-align: center; padding: 12px; }
+    .stage-grade-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 800; color: #18181B; margin: 4px 2px 8px;
+    }
+    .grade-row {
+      position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #FAFAFA; border: 1px solid #E4E4E7; border-radius: 16px;
+      padding: 10px 14px; margin-bottom: 8px; overflow: hidden;
+      opacity: 0; transform: translateY(10px);
+      transition: opacity .35s ease, transform .35s cubic-bezier(.2,.8,.2,1);
+    }
+    .grade-row.show { opacity: 1; transform: translateY(0); }
+    .grade-left { position: relative; z-index: 1; min-width: 0; flex: 1; }
+    .grade-title { font-size: 11px; font-weight: 700; color: #71717A; margin-bottom: 2px; }
+    .grade-ans { font-size: 14px; font-weight: 800; color: #18181B; word-break: break-word; }
+    .grade-guess { font-size: 13px; font-weight: 600; color: #52525B; margin-top: 2px; word-break: break-word; }
+    .grade-guess.miss { color: #A1A1AA; }
+    .grade-right { position: relative; z-index: 2; text-align: right; flex-shrink: 0; }
+    .grade-pts {
+      font-size: 24px; font-weight: 900; letter-spacing: -.03em; line-height: 1;
+      color: #A1A1AA; transform: scale(.7); opacity: 0;
+      transition: transform .38s cubic-bezier(.2,1.4,.4,1), opacity .28s ease;
+    }
+    .grade-row.graded .grade-pts { transform: scale(1); opacity: 1; }
+    .grade-row.graded .grade-pts.hit { color: #E53935; }
+    .grade-unit { font-size: 11px; font-weight: 700; color: #71717A; margin-top: 2px; }
+    .redpen-svg {
+      position: absolute; left: 10px; top: 50%; width: 118px; height: 74px;
+      transform: translateY(-50%) rotate(-4deg); pointer-events: none; z-index: 3;
+    }
+    .redpen-path {
+      fill: none; stroke: rgba(229,57,53,.78); stroke-width: 6.5;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .grade-row.graded .redpen-path.o1 { animation: redpenDraw .52s cubic-bezier(.3,.1,.2,1) forwards; }
+    .grade-row.graded .redpen-path.o2 { animation: redpenDraw .38s cubic-bezier(.3,.1,.2,1) .14s forwards; }
+    .grade-row.graded .redpen-path.x1 { animation: redpenDraw .28s ease-out forwards; }
+    .grade-row.graded .redpen-path.x2 { animation: redpenDraw .28s ease-out .2s forwards; }
+    @keyframes redpenDraw { to { stroke-dashoffset: 0; } }
+    .stage-total-box {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #F4F2FE; border: 1px solid rgba(120,103,228,.35);
+      border-radius: 16px; padding: 12px 14px; margin: 10px 0 12px;
+      opacity: 0; transform: translateY(12px);
+      transition: opacity .4s ease, transform .4s cubic-bezier(.2,.9,.2,1);
+    }
+    .stage-total-box.show { opacity: 1; transform: translateY(0); }
+    .stage-total-label { font-size: 11px; color: #71717A; font-weight: 700; }
+    .stage-total-num { font-size: 24px; font-weight: 900; color: #18181B; letter-spacing: -.03em; }
+    .stage-reward-label { font-size: 10.5px; color: var(--purple); font-weight: 700; text-align: right; }
+    .stage-reward-val { font-size: 14px; color: var(--purple); font-weight: 900; text-align: right; }
+    .stage-teaser {
+      text-align: center; color: #fff; padding: 28px 16px; width: 100%; max-width: 380px;
+    }
+    .teaser-ring {
+      width: 118px; height: 118px; border-radius: 50%; margin: 26px auto;
+      background: rgba(39,39,46,.9); border: 2px solid rgba(120,103,228,.85);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 56px; font-weight: 900; color: #C4B5FD;
+      box-shadow: 0 0 0 10px rgba(120,103,228,.16);
+      animation: teaserPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes teaserPulse {
+      0%,100% { box-shadow: 0 0 0 6px rgba(120,103,228,.18); transform: scale(1); }
+      50% { box-shadow: 0 0 0 18px rgba(120,103,228,.04); transform: scale(1.04); }
+    }
+    .stage-countdown {
+      text-align: center; color: #fff; font-size: 108px; font-weight: 900;
+      letter-spacing: -.05em; text-shadow: 0 10px 40px rgba(120,103,228,.65);
+      animation: cdPop .52s cubic-bezier(.2,1.4,.4,1);
+    }
+    @keyframes cdPop {
+      0% { transform: scale(.55); opacity: 0; }
+      60% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .mc-live-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; margin-bottom: 10px; border-radius: 12px;
+      background: #F4F2FE; border: 1px solid rgba(120,103,228,.3); font-size: 12px;
+    }
+    .mc-mini-btn {
+      border: 1px solid #D4D4D8; background: #fff; color: #18181B;
+      border-radius: 8px; padding: 6px 8px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .mc-mini-btn.purple {
+      background: var(--purple); border-color: var(--purple); color: #fff;
+    }
+    .mc-mini-btn.active {
+      outline: 2px solid var(--purple); outline-offset: 1px;
+    }
   </style>
 </head>
 <body>
@@ -1563,6 +1694,10 @@
           <div style="display:flex;gap:8px;margin-bottom:12px;">
             <button type="button" class="btn-ghost" id="btn-reveal-all" style="height:38px;font-size:12.5px;">전체 공개</button>
             <button type="button" class="btn-ghost" id="btn-hide-all" style="height:38px;font-size:12.5px;">전체 숨김</button>
+          </div>
+          <div id="mc-live-bar" class="mc-live-bar hidden">
+            <span id="mc-live-status" style="font-weight:700;color:#18181B;">진행 중</span>
+            <button type="button" class="mc-mini-btn" id="btn-mc-clear">오버레이 닫기</button>
           </div>
           <div id="admin-reveal-list"></div>
         </div>
@@ -2039,6 +2174,7 @@
           renderBonusSection(myRec);
           renderScoreboard();
           renderMySummary(myRec);
+          renderLiveStageIfNeeded();
         }
       } else {
         $('view-waiting').classList.add('hidden');
@@ -2297,18 +2433,61 @@
       const reqCount = Object.keys(reqMap).length;
       permTabBtn.textContent = reqCount > 0 ? `임시 수정 권한 (${reqCount})` : '임시 수정 권한';
 
+      const ls = state.liveStage;
+      const liveBar = $('mc-live-bar');
+      if (liveBar) {
+        if (ls && ls.name && ls.stage) {
+          liveBar.classList.remove('hidden');
+          $('mc-live-status').textContent = `진행 중: ${ls.name} (${ls.stage === 'teaser' ? '운 띄움' : '전체 공개'})`;
+        } else {
+          liveBar.classList.add('hidden');
+        }
+      }
+
       $('admin-reveal-list').innerHTML = MEMBERS.map(name => {
         const isRev = revSet.has(name);
         const rec = byName[name];
+        const isTease = ls && ls.name === name && ls.stage === 'teaser';
+        const isLiveRev = ls && ls.name === name && ls.stage === 'reveal';
         return `
-          <div class="admin-row">
-            <div>
+          <div class="admin-row" style="gap:6px;">
+            <div style="flex:1;min-width:0;">
               <div class="admin-name">${escapeHtml(name)}</div>
               <div class="admin-sub">${rec ? `제출 완료 · ${rec.totalScore || 0}점` : '미제출'}</div>
             </div>
+            <button type="button" class="mc-mini-btn ${isTease ? 'active' : ''}" data-stage="teaser" data-name="${escapeHtml(name)}">운</button>
+            <button type="button" class="mc-mini-btn purple ${isLiveRev ? 'active' : ''}" data-stage="reveal" data-name="${escapeHtml(name)}">공개</button>
             <button type="button" class="switch ${isRev ? 'on' : ''}" data-act="reveal" data-name="${escapeHtml(name)}" data-next="${isRev ? '0' : '1'}" aria-label="${escapeHtml(name)} 공개 토글"></button>
           </div>`;
       }).join('');
+
+      const mcClear = $('btn-mc-clear');
+      if (mcClear && !mcClear.dataset.bound) {
+        mcClear.dataset.bound = '1';
+        mcClear.addEventListener('click', async () => {
+          const pin = sessionStorage.getItem(ADMIN_PIN_SESSION_KEY);
+          await postAction({ action: 'admin_set_stage', pin, name: '', stage: '' });
+          closeLiveStageOverlay(false);
+          renderAll(); renderAdminLists();
+          showToast('라이브 화면 닫았어요');
+        });
+      }
+
+      $('admin-drawer').querySelectorAll('button[data-stage]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const pin = sessionStorage.getItem(ADMIN_PIN_SESSION_KEY);
+          const name = btn.dataset.name;
+          const stage = btn.dataset.stage;
+          try {
+            await postAction({ action: 'admin_set_stage', pin, name, stage });
+            if (stage === 'reveal') fireConfetti();
+            showToast(`${name}님 ${stage === 'teaser' ? '운 띄우기 완료!' : '전체 공개 발사!'}`);
+            renderAll(); renderAdminLists();
+          } catch (e) {
+            showToast(e.message || '처리에 실패했어요');
+          }
+        });
+      });
 
       const sortedPerms = MEMBERS.slice().sort((a, b) => (reqMap[b] ? 1 : 0) - (reqMap[a] ? 1 : 0));
       $('admin-perms-list').innerHTML = sortedPerms.map(name => {
@@ -2611,6 +2790,218 @@
       });
     }
 
+    /* ===== LIVE STAGE CONTROLLER & RED-PEN OVERLAY ===== */
+    let lastStageSeqHandled = 0;
+    let stageTimers = [];
+    let activeStageKey = '';
+
+    function clearStageTimers() {
+      stageTimers.forEach(t => clearTimeout(t));
+      stageTimers = [];
+    }
+
+    function normTextClient(s) {
+      return String(s || '').toLowerCase().replace(/[\s,·/()\-]+/g, '');
+    }
+
+    function isAnswerMatchClient(guessRaw, ownerRaw) {
+      const gNorm = normTextClient(guessRaw);
+      if (!gNorm) return false;
+      const oFull = normTextClient(ownerRaw);
+      if (!oFull) return true;
+      if (gNorm === oFull) return true;
+      const gTokens = String(guessRaw || '').split(/[,/]/).map(normTextClient).filter(Boolean);
+      const oTokens = String(ownerRaw || '').split(/[,/]/).map(normTextClient).filter(Boolean);
+      return gTokens.some(gt => oTokens.some(ot => gt === ot));
+    }
+
+    function makeRedPenSvg(isOk) {
+      if (isOk) {
+        return `<svg class="redpen-svg" viewBox="0 0 120 76" aria-hidden="true">
+          <path class="redpen-path o1" d="M 60 8 C 20 8, 8 28, 12 44 C 16 64, 48 68, 72 66 C 102 62, 114 42, 108 24 C 102 10, 74 6, 46 10" stroke-dasharray="290" stroke-dashoffset="290"/>
+          <path class="redpen-path o2" d="M 52 12 C 26 14, 16 30, 18 44 C 22 58, 52 62, 74 60" stroke-dasharray="150" stroke-dashoffset="150" style="stroke-width:3.8;stroke:rgba(229,57,53,.52)"/>
+        </svg>`;
+      }
+      return `<svg class="redpen-svg" viewBox="0 0 120 76" aria-hidden="true">
+        <path class="redpen-path x1" d="M 28 62 L 90 12" stroke-dasharray="90" stroke-dashoffset="90"/>
+        <path class="redpen-path x2" d="M 32 14 L 86 62" stroke-dasharray="90" stroke-dashoffset="90"/>
+      </svg>`;
+    }
+
+    function closeLiveStageOverlay(remember = true) {
+      clearStageTimers();
+      const ov = $('live-stage-overlay');
+      if (!ov) return;
+      ov.classList.remove('open');
+      if (remember && state.liveStage && state.liveStage.seq) {
+        lastStageSeqHandled = state.liveStage.seq;
+      }
+      activeStageKey = '';
+    }
+
+    function renderLiveStageIfNeeded() {
+      const ov = $('live-stage-overlay');
+      if (!ov) return;
+      const ls = state.liveStage;
+      if (!ls || !ls.name || !ls.stage) {
+        if (ov.classList.contains('open')) closeLiveStageOverlay(false);
+        return;
+      }
+      if (ls.seq && ls.seq === lastStageSeqHandled) return;
+      const key = `${ls.seq || 0}_${ls.stage}_${ls.name}`;
+      if (key === activeStageKey && ov.classList.contains('open')) return;
+      activeStageKey = key;
+      clearStageTimers();
+
+      const me = getCurrentUser();
+      const isPresenter = me && me === ls.name;
+      const isAdmin = !!sessionStorage.getItem(ADMIN_PIN_SESSION_KEY);
+      const revIdx = Math.max(1, (state.revealed || []).indexOf(ls.name) + 1);
+      const totalRev = (state.revealed || []).length || 1;
+      const eyebrowTxt = ls.stage === 'teaser'
+        ? `REVEAL · ${escapeHtml(ls.name)} 님 차례`
+        : `REVEAL · ${revIdx} / ${Math.max(revIdx, totalRev)}`;
+
+      // Teaser mode for everyone EXCEPT the presenter & unlocked admin
+      if (ls.stage === 'teaser' && !isPresenter && !isAdmin) {
+        ov.innerHTML = `
+          <div class="stage-teaser">
+            <div class="stage-eyebrow" style="color:#C4B5FD;">${eyebrowTxt}</div>
+            <div style="font-size:22px;font-weight:700;color:#D4D4D8;margin-top:8px;">${escapeHtml(ls.name)} 님의</div>
+            <div style="font-size:36px;font-weight:900;letter-spacing:-.03em;margin-top:4px;">마니또는...?</div>
+            <div class="teaser-ring">?</div>
+            <div style="font-size:14px;color:#A1A1AA;line-height:1.55;">지금 앞에서 발표 중이에요!<br/>공개가 끝나면 모두에게 열려요</div>
+            <button type="button" class="btn-ghost" id="btn-stage-close" style="margin-top:26px;height:42px;width:140px;color:#E4E4E7;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.06);">잠깐 닫기</button>
+          </div>`;
+        ov.classList.add('open');
+        $('btn-stage-close').addEventListener('click', () => closeLiveStageOverlay(true));
+        return;
+      }
+
+      const byName = {};
+      (state.responses || []).forEach(r => { byName[r.name] = r; });
+      const presenterRec = byName[ls.name] || {};
+      const targetName = presenterRec.pickedManitto || '';
+      const targetRec = (targetName && byName[targetName]) ? byName[targetName] : {};
+
+      const foodOk = !!(presenterRec.targetFood && (!targetRec.favFood || isAnswerMatchClient(presenterRec.targetFood, targetRec.favFood)));
+      const drinkOk = !!(presenterRec.targetDrink && (!targetRec.favDrink || isAnswerMatchClient(presenterRec.targetDrink, targetRec.favDrink)));
+      const guessOk = !!(targetName && presenterRec.guessMyManitto && normTextClient(presenterRec.guessMyManitto) === normTextClient(targetName));
+      const actualMyManitto = (state.responses || []).find(r => r.pickedManitto === ls.name);
+      const trueMyManittoName = actualMyManitto ? actualMyManitto.name : (targetName || '미확인');
+      const guessTrueOk = !!(presenterRec.guessMyManitto && normTextClient(presenterRec.guessMyManitto) === normTextClient(trueMyManittoName));
+
+      const totalScore = Number(presenterRec.totalScore || 0);
+      const rewardTxt = getRewardLabel(totalScore) ? `시술금액권 ${getRewardLabel(totalScore)}` : '아직 구간 전';
+
+      const buildCardHtml = (tagLabel) => `
+        <div class="stage-card">
+          <div class="stage-eyebrow">${eyebrowTxt}${tagLabel ? ' · ' + tagLabel : ''}</div>
+          <div class="stage-sub">${escapeHtml(ls.name)} 님의 마니또는</div>
+          <div class="stage-name">${escapeHtml(targetName || '미입력')} 님</div>
+          <div class="stage-photo-box" id="stage-photo-box">
+            ${presenterRec.photoUrl
+              ? `<img src="${escapeHtml(presenterRec.photoUrl)}" alt="손하트 파파라치 사진" />`
+              : `<div class="stage-photo-empty">첨부된 파파라치 사진이 없어요</div>`}
+          </div>
+          <div class="stage-grade-head">
+            <span>채점 결과</span>
+            <span style="font-size:11px;font-weight:600;color:#A1A1AA;">빨간펜 채점</span>
+          </div>
+          <div class="grade-row" id="gr-0">
+            ${makeRedPenSvg(foodOk)}
+            <div class="grade-left">
+              <div class="grade-title">선호 음식</div>
+              <div class="grade-ans">정답 : ${escapeHtml(targetRec.favFood || '미입력')}</div>
+              <div class="grade-guess ${foodOk ? '' : 'miss'}">→ 답변 : ${escapeHtml(presenterRec.targetFood || '미입력')}</div>
+            </div>
+            <div class="grade-right">
+              <div class="grade-pts ${foodOk ? 'hit' : ''}">${foodOk ? '+2.5' : '+0'}</div>
+              <div class="grade-unit">점</div>
+            </div>
+          </div>
+          <div class="grade-row" id="gr-1">
+            ${makeRedPenSvg(drinkOk)}
+            <div class="grade-left">
+              <div class="grade-title">선호 스타벅스 음료</div>
+              <div class="grade-ans">정답 : ${escapeHtml(targetRec.favDrink || '미입력')}</div>
+              <div class="grade-guess ${drinkOk ? '' : 'miss'}">→ 답변 : ${escapeHtml(presenterRec.targetDrink || '미입력')}</div>
+            </div>
+            <div class="grade-right">
+              <div class="grade-pts ${drinkOk ? 'hit' : ''}">${drinkOk ? '+2.5' : '+0'}</div>
+              <div class="grade-unit">점</div>
+            </div>
+          </div>
+          <div class="grade-row" id="gr-2">
+            ${makeRedPenSvg(guessTrueOk)}
+            <div class="grade-left">
+              <div class="grade-title">예상 마니또 (나를 챙긴 사람)</div>
+              <div class="grade-ans">정답 : ${escapeHtml(trueMyManittoName)}</div>
+              <div class="grade-guess ${guessTrueOk ? '' : 'miss'}">→ 답변 : ${escapeHtml(presenterRec.guessMyManitto || '미입력')}</div>
+            </div>
+            <div class="grade-right">
+              <div class="grade-pts ${guessTrueOk ? 'hit' : ''}">${guessTrueOk ? '+30' : '+0'}</div>
+              <div class="grade-unit">점</div>
+            </div>
+          </div>
+          <div class="stage-total-box" id="stage-total-box">
+            <div>
+              <div class="stage-total-label">현재 총점</div>
+              <div class="stage-total-num">${totalScore}점</div>
+            </div>
+            <div>
+              <div class="stage-reward-label">해당 리워드</div>
+              <div class="stage-reward-val">${escapeHtml(rewardTxt)}</div>
+            </div>
+          </div>
+          <button type="button" class="btn-primary" id="btn-stage-close" style="height:48px;font-size:15px;">확인 완료 · 보드로 돌아가기</button>
+        </div>`;
+
+      const runRevealCard = (tagLabel) => {
+        ov.innerHTML = buildCardHtml(tagLabel);
+        ov.classList.add('open');
+        $('btn-stage-close').addEventListener('click', () => closeLiveStageOverlay(true));
+        fireConfetti();
+        stageTimers.push(setTimeout(() => {
+          const pb = $('stage-photo-box');
+          if (pb) pb.classList.add('unblur');
+        }, 120));
+        // 1.2초 간격으로 문제 + 빨간펜 채점 순차 노출
+        [0, 1, 2].forEach((idx) => {
+          const showAt = 850 + idx * 1200;
+          stageTimers.push(setTimeout(() => {
+            const row = $(`gr-${idx}`);
+            if (row) row.classList.add('show');
+          }, showAt));
+          stageTimers.push(setTimeout(() => {
+            const row = $(`gr-${idx}`);
+            if (row) row.classList.add('graded');
+          }, showAt + 280));
+        });
+        stageTimers.push(setTimeout(() => {
+          const tb = $('stage-total-box');
+          if (tb) tb.classList.add('show');
+        }, 850 + 3 * 1200 + 250));
+      };
+
+      if (ls.stage === 'teaser') {
+        runRevealCard('발표자 본인 화면');
+      } else {
+        ov.classList.add('open');
+        let n = 3;
+        const showCd = () => {
+          ov.innerHTML = `<div class="stage-countdown">${n}</div>`;
+          if (n > 1) {
+            n -= 1;
+            stageTimers.push(setTimeout(showCd, 520));
+          } else {
+            stageTimers.push(setTimeout(() => runRevealCard(''), 520));
+          }
+        };
+        showCd();
+      }
+    }
+
     function startAutoSync() {
       let syncing = false;
       const tick = async () => {
@@ -2623,7 +3014,7 @@
         try { await fetchState(false); } catch (_) {}
         finally { syncing = false; }
       };
-      setInterval(tick, 5000);
+      setInterval(tick, 2500);
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') tick();
       });
@@ -2705,5 +3096,6 @@
     fetchState();
     startAutoSync();
   </script>
+  <div class="live-stage-overlay" id="live-stage-overlay" aria-live="polite"></div>
 </body>
 </html>
