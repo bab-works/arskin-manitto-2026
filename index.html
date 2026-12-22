@@ -127,7 +127,25 @@
     }
 
     .icon-btn:active { transform: scale(0.93); background: var(--surface-soft); }
-    .icon-btn.soft { background: var(--surface-soft); border-color: transparent; }
+    .icon-btn.soft { background: var(--surface-soft); border-color: transparent; position: relative; }
+    .btn-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--purple);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      box-shadow: 0 0 0 2px var(--bg);
+    }
 
     .spin { display: inline-block; transition: transform 0.45s var(--ease-spring); }
     .icon-btn.spinning .spin { transform: rotate(360deg); }
@@ -1063,7 +1081,7 @@
       </div>
       <div class="topbar-actions">
         <button type="button" class="icon-btn" id="btn-refresh" aria-label="새로고침"><span class="spin">↻</span></button>
-        <button type="button" class="icon-btn soft hidden" id="btn-open-drawer">설정</button>
+        <button type="button" class="icon-btn soft hidden" id="btn-open-drawer">설정<span class="btn-badge hidden" id="admin-badge">0</span></button>
       </div>
     </header>
 
@@ -1771,6 +1789,10 @@
 
     function renderAll() {
       $('btn-open-drawer').classList.toggle('hidden', !canSeeAdminButton());
+      const reqCount = (state.editRequests || []).length;
+      const badgeEl = $('admin-badge');
+      badgeEl.textContent = reqCount;
+      badgeEl.classList.toggle('hidden', reqCount === 0);
       const myRec = getMyResponse();
       if (myRec && !isEditingMode) {
         $('view-survey').classList.add('hidden');
