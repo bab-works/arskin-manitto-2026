@@ -230,6 +230,21 @@ function handleResetBonus_(name) {
   return { ok: true, ...buildState_() };
 }
 
+function normText_(s) {
+  return String(s || '').toLowerCase().replace(/[\s,·/()\-]+/g, '');
+}
+
+function isAnswerMatch_(guessRaw, ownerRaw) {
+  const gNorm = normText_(guessRaw);
+  if (!gNorm) return false;
+  const oFull = normText_(ownerRaw);
+  if (!oFull) return true; // 상대가 아직 미제출이면 입력 자체 인정
+  if (gNorm === oFull) return true;
+  const gTokens = String(guessRaw || '').split(/[,/]/).map(normText_).filter(Boolean);
+  const oTokens = String(ownerRaw || '').split(/[,/]/).map(normText_).filter(Boolean);
+  return gTokens.some(gt => oTokens.some(ot => gt === ot));
+}
+
 function recalcAllScores_() {
   const cfg = getConfig_();
   const revealedSet = new Set(cfg.revealed || []);
@@ -242,9 +257,10 @@ function recalcAllScores_() {
 
   for (let i = 1; i < data.length; i++) {
     const r = rowToObj_(data[i]);
+    const targetRec = (r.pickedManitto && byName[r.pickedManitto]) ? byName[r.pickedManitto] : null;
     let base = 0;
-    if (r.targetDrink) base += 2.5;
-    if (r.targetFood) base += 2.5;
+    if (r.targetDrink && (!targetRec || !targetRec.favDrink || isAnswerMatch_(r.targetDrink, targetRec.favDrink))) base += 2.5;
+    if (r.targetFood && (!targetRec || !targetRec.favFood || isAnswerMatch_(r.targetFood, targetRec.favFood))) base += 2.5;
     if (hasAcrosticContent_(r.acrostic)) base += 5;
     if (r.photoUrl) base += 10;
     if (r.gaveLetter === 'O') base += 10;
