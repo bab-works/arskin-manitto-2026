@@ -269,6 +269,47 @@
       transition: width 0.35s var(--ease-spring);
     }
 
+    /* #01 Underline Tabs for Survey Steps */
+    .survey-tabs {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin: 0 0 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .survey-tab {
+      position: relative;
+      height: 46px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+    .survey-tab.active {
+      color: var(--text);
+      font-weight: 700;
+    }
+    .survey-tab-bar {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 50%;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: transform 0.28s var(--ease-spring);
+    }
+    .survey-tabs[data-step="1"] .survey-tab-bar {
+      transform: translateX(100%);
+    }
+    .tab-pane {
+      animation: staggerRise 0.3s var(--ease-spring);
+    }
+
     /* Section */
     .section {
       background: var(--surface);
@@ -1009,8 +1050,8 @@
     <!-- SURVEY VIEW -->
     <main id="view-survey" class="view">
       <div class="hero stagger d1">
-        <h1 class="hero-title">연말 회식 마니또<br />미션 체크인</h1>
-        <p class="hero-sub">제출하면 전체 보드로 넘어가고,<br />제출 후에는 내용을 수정할 수 없어요.</p>
+        <h1 class="hero-title">2026 연말 마니또</h1>
+        <p class="hero-sub">응답 제출 후에는 수정할 수 없습니다.<br />항목을 확인한 뒤 제출해 주세요.</p>
       </div>
 
       <!-- #23 Progress Ring + Bar -->
@@ -1024,153 +1065,165 @@
         </div>
         <div class="progress-info">
           <div class="progress-top">
-            <span>작성 진행률</span>
+            <span>입력 진행률</span>
             <span id="progress-label">0%</span>
           </div>
           <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
         </div>
       </div>
 
+      <!-- #01 Top Underline Tabs -->
+      <div class="survey-tabs stagger d2" id="survey-tabs" data-step="0">
+        <button type="button" class="survey-tab active" data-step="0">내 프로필</button>
+        <button type="button" class="survey-tab" data-step="1">미션 체크</button>
+        <div class="survey-tab-bar"></div>
+      </div>
+
       <form id="survey-form" novalidate>
-        <section class="section stagger d3">
-          <div class="section-head">
-            <h2 class="section-title">기본 정보 & 내가 받은 것</h2>
-          </div>
+        <!-- TAB 0: 내 프로필 -->
+        <div class="tab-pane" id="pane-profile">
+          <section class="section">
+            <div class="field">
+              <div class="label-row">
+                <label class="label" for="f-name"><span class="label-num">01</span>이름</label>
+              </div>
+              <input type="text" id="f-name" list="member-datalist" placeholder="성함 입력 (예: 홍현석)" autocomplete="off" required />
+              <datalist id="member-datalist"></datalist>
+            </div>
 
-          <div class="field">
-            <div class="label-row">
-              <label class="label" for="f-name"><span class="label-num">1.</span>이름</label>
+            <div class="field">
+              <div class="label-row">
+                <label class="label" for="f-fav-food"><span class="label-num">02</span>선호 음식</label>
+              </div>
+              <input type="text" id="f-fav-food" placeholder="예: 한우, 일식, 파스타" required />
             </div>
-            <input type="text" id="f-name" list="member-datalist" placeholder="본인 이름 입력 (예: 홍현석)" autocomplete="off" required />
-            <datalist id="member-datalist"></datalist>
-            <p class="helper">11명 명단에 있는 이름으로 입력해 주세요.</p>
-          </div>
 
-          <div class="field">
-            <div class="label-row">
-              <label class="label" for="f-fav-food"><span class="label-num">2.</span>내가 좋아하는 음식은?</label>
+            <div class="field">
+              <div class="label-row">
+                <label class="label" for="f-fav-drink"><span class="label-num">03</span>선호 스타벅스 음료</label>
+              </div>
+              <input type="text" id="f-fav-drink" placeholder="예: 아이스 아메리카노" required />
             </div>
-            <input type="text" id="f-fav-food" placeholder="예: 한우, 마라탕, 회" required />
-          </div>
 
-          <div class="field">
-            <div class="label-row">
-              <label class="label" for="f-fav-drink"><span class="label-num">3.</span>내가 좋아하는 스타벅스 음료는?</label>
+            <div class="field">
+              <div class="label-row">
+                <label class="label" for="f-guess"><span class="label-num">04</span>예상 마니또</label>
+              </div>
+              <select id="f-guess" required></select>
             </div>
-            <input type="text" id="f-fav-drink" placeholder="예: 아이스 아메리카노, 자허블" required />
-          </div>
 
-          <div class="field">
-            <div class="label-row">
-              <label class="label" for="f-guess"><span class="label-num">4.</span>내가 생각하는 내 마니또는?</label>
+            <div class="field">
+              <div class="label-row">
+                <span class="label"><span class="label-num">05</span>손편지 수령</span>
+              </div>
+              <div class="seg-pill" id="seg-gotLetter" data-target="gotLetter" data-idx="0">
+                <div class="seg-thumb"></div>
+                <button type="button" data-val="O" data-idx="0">수령</button>
+                <button type="button" data-val="X" data-idx="1">미수령</button>
+              </div>
             </div>
-            <select id="f-guess" required></select>
-          </div>
 
-          <div class="field">
-            <div class="label-row">
-              <span class="label"><span class="label-num">5.</span>정성 가득한 편지를 받았나요?</span>
+            <div class="field">
+              <div class="label-row">
+                <span class="label"><span class="label-num">05-1</span>받은 칭찬 쪽지</span>
+              </div>
+              <div class="stepper">
+                <button type="button" class="step-btn" id="step-minus" aria-label="감소">−</button>
+                <div class="step-val" id="step-val">0장</div>
+                <button type="button" class="step-btn" id="step-plus" aria-label="증가">+</button>
+              </div>
+              <input type="hidden" id="f-got-notes" value="0" />
+              <p class="helper">상대방의 칭찬 쪽지 점수(장당 1점)에 자동 반영됩니다.</p>
             </div>
-            <div class="seg-pill" id="seg-gotLetter" data-target="gotLetter" data-idx="0">
-              <div class="seg-thumb"></div>
-              <button type="button" data-val="O" data-idx="0">O 받았어요</button>
-              <button type="button" data-val="X" data-idx="1">X 못 받았어요</button>
-            </div>
-          </div>
 
-          <div class="field">
-            <div class="label-row">
-              <span class="label"><span class="label-num">5-1.</span>칭찬 쪽지는 몇 장 받았나요?</span>
+            <div class="field">
+              <div class="label-row">
+                <label class="label" for="f-picked"><span class="label-num">03-1</span>담당 마니또</label>
+              </div>
+              <select id="f-picked" required></select>
+              <p class="helper">선택 시 미션 체크 탭의 삼행시 입력란이 자동 생성됩니다.</p>
             </div>
-            <div class="stepper">
-              <button type="button" class="step-btn" id="step-minus" aria-label="감소">−</button>
-              <div class="step-val" id="step-val">0장</div>
-              <button type="button" class="step-btn" id="step-plus" aria-label="증가">+</button>
-            </div>
-            <input type="hidden" id="f-got-notes" value="0" />
-            <p class="helper">상대방의 11번 점수(장당 1점)에 자동 반영돼요.</p>
-          </div>
+          </section>
 
-          <div class="field">
-            <div class="label-row">
-              <label class="label" for="f-picked"><span class="label-num">3-1.</span>내가 뽑은 마니또는?</label>
-            </div>
-            <select id="f-picked" required></select>
-            <p class="helper">고르면 아래 8번 삼행시 칸이 자동으로 만들어져요.</p>
+          <div class="submit-bar">
+            <button type="button" class="btn-primary" id="btn-next-tab">다음 · 미션 체크</button>
           </div>
-        </section>
+        </div>
 
-        <section class="section stagger d4">
-          <div class="section-head">
-            <h2 class="section-title">마니또 미션 기록</h2>
-            <span class="section-meta" id="live-score-preview">예상 <span class="drum-score">0</span>점</span>
+        <!-- TAB 1: 미션 체크 -->
+        <div class="tab-pane hidden" id="pane-mission">
+          <section class="section">
+            <div class="section-head">
+              <h2 class="section-title">수행 미션</h2>
+              <span class="section-meta" id="live-score-preview">예상 <span class="drum-score">0</span>점</span>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label class="label" for="f-target-drink"><span class="label-num">06</span>마니또 선호 음료</label>
+                <span class="pt-chip">2.5점</span>
+              </div>
+              <input type="text" id="f-target-drink" placeholder="알아낸 스타벅스 음료 입력" />
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label class="label" for="f-target-food"><span class="label-num">07</span>마니또 선호 음식</label>
+                <span class="pt-chip">2.5점</span>
+              </div>
+              <input type="text" id="f-target-food" placeholder="알아낸 음식 입력" />
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <span class="label"><span class="label-num">08</span>이름 삼행시</span>
+                <span class="pt-chip">5점</span>
+              </div>
+              <div id="acrostic-container" class="acrostic-box">
+                <div class="acrostic-empty">내 프로필에서 <b>담당 마니또</b>를 선택하면 자동 생성됩니다.</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <span class="label"><span class="label-num">09</span>손하트 파파라치</span>
+                <span class="pt-chip">10점</span>
+              </div>
+              <label class="upload-box" for="f-photo">
+                <div class="upload-label">사진 첨부</div>
+                <div class="upload-sub">JPG / PNG · 자동 압축 업로드</div>
+              </label>
+              <input type="file" id="f-photo" accept="image/*" class="hidden" />
+              <div id="photo-preview-wrap" class="photo-preview-wrap hidden">
+                <img id="photo-preview-img" alt="파파라치 사진 미리보기" />
+                <button type="button" id="btn-remove-photo" class="photo-remove">삭제</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <span class="label"><span class="label-num">10</span>손편지 전달</span>
+                <span class="pt-chip">10점</span>
+              </div>
+              <div class="seg-pill" id="seg-gaveLetter" data-target="gaveLetter" data-idx="0">
+                <div class="seg-thumb"></div>
+                <button type="button" data-val="O" data-idx="0">전달 완료</button>
+                <button type="button" data-val="X" data-idx="1">미전달</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <span class="label"><span class="label-num">11</span>칭찬 쪽지</span>
+                <span class="pt-chip">장당 1점</span>
+              </div>
+              <div class="acrostic-empty">상대방이 입력한 수령 장수 기준으로 공개 후 자동 합산됩니다.</div>
+            </div>
+          </section>
+
+          <div class="submit-bar">
+            <button type="submit" class="btn-primary" id="btn-submit">제출하기</button>
           </div>
-
-          <div class="field">
-            <div class="label-row">
-              <label class="label" for="f-target-drink"><span class="label-num">6.</span>마니또가 좋아하는 스벅 음료 알아내기</label>
-              <span class="pt-chip">2.5점</span>
-            </div>
-            <input type="text" id="f-target-drink" placeholder="알아낸 음료를 적어 주세요" />
-          </div>
-
-          <div class="field">
-            <div class="label-row">
-              <label class="label" for="f-target-food"><span class="label-num">7.</span>마니또가 좋아하는 음식 알아내기</label>
-              <span class="pt-chip">2.5점</span>
-            </div>
-            <input type="text" id="f-target-food" placeholder="알아낸 음식을 적어 주세요" />
-          </div>
-
-          <div class="field">
-            <div class="label-row">
-              <span class="label"><span class="label-num">8.</span>이름으로 삼행시 짓기</span>
-              <span class="pt-chip">5점</span>
-            </div>
-            <div id="acrostic-container" class="acrostic-box">
-              <div class="acrostic-empty">위에서 <b>내가 뽑은 마니또</b>를 선택하면 삼행시 칸이 자동으로 생겨요.</div>
-            </div>
-          </div>
-
-          <div class="field">
-            <div class="label-row">
-              <span class="label"><span class="label-num">9.</span>몰래 손하트 파파라치 촬영</span>
-              <span class="pt-chip">10점</span>
-            </div>
-            <label class="upload-box" for="f-photo">
-              <div class="upload-label">사진 첨부하기</div>
-              <div class="upload-sub">JPG / PNG · 자동 압축 후 구글 드라이브 저장</div>
-            </label>
-            <input type="file" id="f-photo" accept="image/*" class="hidden" />
-            <div id="photo-preview-wrap" class="photo-preview-wrap hidden">
-              <img id="photo-preview-img" alt="파파라치 사진 미리보기" />
-              <button type="button" id="btn-remove-photo" class="photo-remove">삭제</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <div class="label-row">
-              <span class="label"><span class="label-num">10.</span>정성 가득한 손편지 전달</span>
-              <span class="pt-chip">10점</span>
-            </div>
-            <div class="seg-pill" id="seg-gaveLetter" data-target="gaveLetter" data-idx="0">
-              <div class="seg-thumb"></div>
-              <button type="button" data-val="O" data-idx="0">O 전달 완료</button>
-              <button type="button" data-val="X" data-idx="1">X 못 했어요</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <div class="label-row">
-              <span class="label"><span class="label-num">11.</span>데일리 칭찬 쪽지</span>
-              <span class="pt-chip">장당 1점</span>
-            </div>
-            <div class="acrostic-empty">내가 뽑은 마니또가 5-1번에 적은 <b>받은 쪽지 장수</b>만큼 매칭 공개 후 자동 계산돼요.</div>
-          </div>
-        </section>
-
-        <div class="submit-bar">
-          <button type="submit" class="btn-primary" id="btn-submit">제출하고 전체 보드 보기</button>
         </div>
       </form>
     </main>
@@ -1179,25 +1232,25 @@
     <main id="view-board" class="view hidden">
       <section class="section stagger d1">
         <div class="section-head">
-          <h2 class="section-title">마니또 매칭 공개 현황</h2>
-          <span class="section-meta" id="reveal-count">0 / 11 공개</span>
+          <h2 class="section-title">매칭 공개</h2>
+          <span class="section-meta" id="reveal-count">0 / 11</span>
         </div>
         <div id="circles-grid" class="circles-grid"></div>
-        <p class="helper" style="margin-top:10px;text-align:center;">공개된 원형을 누르면 3D 패스 카드와 미션·사진을 볼 수 있어요.</p>
+        <p class="helper" style="margin-top:10px;text-align:center;">공개된 원형을 누르면 상세 카드를 볼 수 있습니다.</p>
       </section>
 
       <section class="section stagger d2" id="bonus-section">
         <div class="section-head">
-          <h2 class="section-title">매칭 공개 후 최종 체크</h2>
+          <h2 class="section-title">최종 확인</h2>
           <span class="section-meta shimmer-text" id="bonus-state-badge">공개 대기중</span>
         </div>
         <div id="bonus-container"></div>
-        <p class="helper" style="margin-top:10px;">각 버튼은 <b>공개 후 한 번만</b> 누를 수 있고, 선택 즉시 잠겨요.</p>
+        <p class="helper" style="margin-top:10px;">공개 후 1회만 선택할 수 있으며, 확정 시 변경할 수 없습니다.</p>
       </section>
 
       <section class="section stagger d3">
         <div class="section-head">
-          <h2 class="section-title">실시간 점수 보드</h2>
+          <h2 class="section-title">점수 현황</h2>
           <span class="section-meta" id="submitted-count">0 / 11 제출</span>
         </div>
         <div id="scoreboard-list"></div>
@@ -1206,7 +1259,7 @@
       <!-- #24 Accordion: Reward table -->
       <section class="section stagger d4 acc-open" id="acc-reward">
         <button type="button" class="acc-head" data-acc="acc-reward">
-          <h2 class="section-title">리워드 · 시술금액권</h2>
+          <h2 class="section-title">리워드</h2>
           <span class="acc-chevron">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </span>
@@ -1224,8 +1277,8 @@
       <section class="section stagger d4 acc-open" id="acc-summary">
         <button type="button" class="acc-head" data-acc="acc-summary">
           <div style="display:flex;align-items:center;gap:8px;">
-            <h2 class="section-title">내가 작성한 내용</h2>
-            <span class="section-meta" id="edit-lock-badge">수정 잠금</span>
+            <h2 class="section-title">내 응답</h2>
+            <span class="section-meta" id="edit-lock-badge">잠금</span>
           </div>
           <span class="acc-chevron">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -1234,7 +1287,7 @@
         <div class="acc-body">
           <div id="my-summary-list"></div>
           <div id="temp-edit-action" class="hidden" style="margin-top:14px;">
-            <button type="button" class="btn-ghost" id="btn-temp-edit" style="background:var(--surface-soft);">임시 수정 권한으로 다시 수정하기</button>
+            <button type="button" class="btn-ghost" id="btn-temp-edit" style="background:var(--surface-soft);">응답 수정하기</button>
           </div>
         </div>
       </section>
@@ -1759,19 +1812,19 @@
       const acr = parseAcrostic(r.acrostic).map(x => `${x.char} : ${x.text || '-'}`).join('\n') || '-';
       const isRev = (state.revealed || []).includes(r.name);
       const rows = [
-        ['1. 이름', r.name],
-        ['2. 좋아하는 음식', r.favFood || '-'],
-        ['3. 좋아하는 스벅 음료', r.favDrink || '-'],
-        ['4. 생각하는 내 마니또', r.guessMyManitto || '-'],
-        ['5. 편지 받았나요?', r.gotLetter || '-'],
-        ['5-1. 받은 칭찬 쪽지', `${r.gotNotesCount || 0}장`],
-        ['3-1. 내가 뽑은 마니또', r.pickedManitto || '-'],
-        ['6. 알아낸 스벅 음료', `${r.targetDrink || '-'} (${r.targetDrink ? 2.5 : 0}점)`],
-        ['7. 알아낸 음식', `${r.targetFood || '-'} (${r.targetFood ? 2.5 : 0}점)`],
-        ['8. 삼행시', acr],
-        ['9. 손하트 파파라치', r.photoUrl ? '첨부 완료 (10점)' : '미첨부 (0점)'],
-        ['10. 손편지 전달', `${r.gaveLetter || '-'} (${r.gaveLetter === 'O' ? 10 : 0}점)`],
-        ['11. 데일리 칭찬 쪽지', isRev ? `${r.noteScore || 0}점` : '공개 후 자동 반영']
+        ['01 이름', r.name],
+        ['02 선호 음식', r.favFood || '-'],
+        ['03 선호 스타벅스 음료', r.favDrink || '-'],
+        ['04 예상 마니또', r.guessMyManitto || '-'],
+        ['05 손편지 수령', r.gotLetter || '-'],
+        ['05-1 받은 칭찬 쪽지', `${r.gotNotesCount || 0}장`],
+        ['03-1 담당 마니또', r.pickedManitto || '-'],
+        ['06 마니또 선호 음료', `${r.targetDrink || '-'} (${r.targetDrink ? 2.5 : 0}점)`],
+        ['07 마니또 선호 음식', `${r.targetFood || '-'} (${r.targetFood ? 2.5 : 0}점)`],
+        ['08 이름 삼행시', acr],
+        ['09 손하트 파파라치', r.photoUrl ? '첨부 완료 (10점)' : '미첨부 (0점)'],
+        ['10 손편지 전달', `${r.gaveLetter || '-'} (${r.gaveLetter === 'O' ? 10 : 0}점)`],
+        ['11 칭찬 쪽지', isRev ? `${r.noteScore || 0}점` : '공개 후 자동 반영']
       ];
       $('my-summary-list').innerHTML = rows.map(([k, v]) => `<div class="ro-row"><span class="ro-k">${escapeHtml(k)}</span><span class="ro-v">${escapeHtml(v)}</span></div>`).join('');
     }
@@ -1801,13 +1854,13 @@
             </div>
           </div>
           ${r.photoUrl ? `<img src="${escapeHtml(r.photoUrl)}" alt="파파라치 사진" style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;margin-bottom:12px;" />` : ''}
-          <div class="ro-row"><span class="ro-k">6. 알아낸 스벅 음료</span><span class="ro-v">${escapeHtml(r.targetDrink || '-')}</span></div>
-          <div class="ro-row"><span class="ro-k">7. 알아낸 음식</span><span class="ro-v">${escapeHtml(r.targetFood || '-')}</span></div>
-          <div class="ro-row"><span class="ro-k">8. 삼행시</span><span class="ro-v">${escapeHtml(acr)}</span></div>
-          <div class="ro-row"><span class="ro-k">10. 손편지 전달</span><span class="ro-v">${escapeHtml(r.gaveLetter || '-')}</span></div>
-          <div class="ro-row"><span class="ro-k">11. 칭찬 쪽지 점수</span><span class="ro-v">${Number(r.noteScore || 0)}점</span></div>
-          <div class="ro-row"><span class="ro-k">98. 안 들킴 (40점)</span><span class="ro-v">${r.bonus98 || '대기'}</span></div>
-          <div class="ro-row"><span class="ro-k">99. 마니또 맞힘 (30점)</span><span class="ro-v">${r.bonus99 || '대기'}</span></div>`;
+          <div class="ro-row"><span class="ro-k">06 마니또 선호 음료</span><span class="ro-v">${escapeHtml(r.targetDrink || '-')}</span></div>
+          <div class="ro-row"><span class="ro-k">07 마니또 선호 음식</span><span class="ro-v">${escapeHtml(r.targetFood || '-')}</span></div>
+          <div class="ro-row"><span class="ro-k">08 이름 삼행시</span><span class="ro-v">${escapeHtml(acr)}</span></div>
+          <div class="ro-row"><span class="ro-k">10 손편지 전달</span><span class="ro-v">${escapeHtml(r.gaveLetter || '-')}</span></div>
+          <div class="ro-row"><span class="ro-k">11 칭찬 쪽지</span><span class="ro-v">${Number(r.noteScore || 0)}점</span></div>
+          <div class="ro-row"><span class="ro-k">98 정체 비공개 (40점)</span><span class="ro-v">${r.bonus98 || '대기'}</span></div>
+          <div class="ro-row"><span class="ro-k">99 마니또 추리 (30점)</span><span class="ro-v">${r.bonus99 || '대기'}</span></div>`;
         bindTiltCard();
       }
       $('backdrop').classList.add('open');
@@ -1902,7 +1955,33 @@
       });
     }
 
+    function setSurveyStep(step) {
+      const idx = step === 1 ? 1 : 0;
+      $('survey-tabs').dataset.step = String(idx);
+      $('survey-tabs').querySelectorAll('.survey-tab').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.step) === idx);
+      });
+      $('pane-profile').classList.toggle('hidden', idx !== 0);
+      $('pane-mission').classList.toggle('hidden', idx !== 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function bindEvents() {
+      // Top underline survey tabs
+      $('survey-tabs').querySelectorAll('.survey-tab').forEach(tab => {
+        tab.addEventListener('click', () => setSurveyStep(Number(tab.dataset.step)));
+      });
+      $('btn-next-tab').addEventListener('click', () => {
+        const name = $('f-name').value.trim();
+        if (!name || !MEMBERS.includes(name)) { shakeEl($('f-name')); return showToast('명단에 있는 11명 성함을 정확히 입력해 주세요'); }
+        if (!$('f-fav-food').value.trim()) { shakeEl($('f-fav-food')); return showToast('선호 음식을 입력해 주세요'); }
+        if (!$('f-fav-drink').value.trim()) { shakeEl($('f-fav-drink')); return showToast('선호 스타벅스 음료를 입력해 주세요'); }
+        if (!$('f-guess').value) { shakeEl($('f-guess')); return showToast('예상 마니또를 선택해 주세요'); }
+        if (!formOX.gotLetter) { shakeEl($('seg-gotLetter')); return showToast('손편지 수령 여부를 선택해 주세요'); }
+        if (!$('f-picked').value) { shakeEl($('f-picked')); return showToast('담당 마니또를 선택해 주세요'); }
+        setSurveyStep(1);
+      });
+
       // #103 Sliding pill O/X
       document.querySelectorAll('.seg-pill[data-target]').forEach(seg => {
         const target = seg.dataset.target;
@@ -1966,13 +2045,13 @@
       $('survey-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = $('f-name').value.trim();
-        if (!name || !MEMBERS.includes(name)) { shakeEl($('f-name')); return showToast('명단에 있는 11명 이름으로 정확히 입력해 주세요'); }
-        if (!$('f-fav-food').value.trim()) { shakeEl($('f-fav-food')); return showToast('2번 좋아하는 음식을 입력해 주세요'); }
-        if (!$('f-fav-drink').value.trim()) { shakeEl($('f-fav-drink')); return showToast('3번 스타벅스 음료를 입력해 주세요'); }
-        if (!$('f-guess').value) { shakeEl($('f-guess')); return showToast('4번 생각하는 마니또를 선택해 주세요'); }
-        if (!formOX.gotLetter) { shakeEl($('seg-gotLetter')); return showToast('5번 편지 수령 여부를 골라 주세요'); }
-        if (!$('f-picked').value) { shakeEl($('f-picked')); return showToast('3-1번 내가 뽑은 마니또를 선택해 주세요'); }
-        if (!formOX.gaveLetter) { shakeEl($('seg-gaveLetter')); return showToast('10번 손편지 전달 여부를 골라 주세요'); }
+        if (!name || !MEMBERS.includes(name)) { setSurveyStep(0); setTimeout(() => shakeEl($('f-name')), 150); return showToast('명단에 있는 11명 성함을 정확히 입력해 주세요'); }
+        if (!$('f-fav-food').value.trim()) { setSurveyStep(0); setTimeout(() => shakeEl($('f-fav-food')), 150); return showToast('선호 음식을 입력해 주세요'); }
+        if (!$('f-fav-drink').value.trim()) { setSurveyStep(0); setTimeout(() => shakeEl($('f-fav-drink')), 150); return showToast('선호 스타벅스 음료를 입력해 주세요'); }
+        if (!$('f-guess').value) { setSurveyStep(0); setTimeout(() => shakeEl($('f-guess')), 150); return showToast('예상 마니또를 선택해 주세요'); }
+        if (!formOX.gotLetter) { setSurveyStep(0); setTimeout(() => shakeEl($('seg-gotLetter')), 150); return showToast('손편지 수령 여부를 선택해 주세요'); }
+        if (!$('f-picked').value) { setSurveyStep(0); setTimeout(() => shakeEl($('f-picked')), 150); return showToast('담당 마니또를 선택해 주세요'); }
+        if (!formOX.gaveLetter) { shakeEl($('seg-gaveLetter')); return showToast('손편지 전달 여부를 선택해 주세요'); }
 
         const acrostic = Array.from(document.querySelectorAll('.acrostic-input')).map(inp => ({
           char: inp.dataset.char, text: inp.value.trim()
@@ -1998,7 +2077,7 @@
         } catch (err) {
           showToast(err.message);
         } finally {
-          btn.disabled = false; btn.textContent = '제출하고 전체 보드 보기';
+          btn.disabled = false; btn.textContent = '제출하기';
         }
       });
 
