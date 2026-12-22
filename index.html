@@ -1316,6 +1316,12 @@
           </div>
         </div>
       </section>
+
+      <!-- Bottom: Request Edit Button -->
+      <div class="stagger d4" style="margin:6px 0 8px;">
+        <button type="button" class="btn-ghost" id="btn-request-edit" style="color:var(--text-sub);border-color:var(--line);background:transparent;">수정 요청</button>
+        <p class="helper" id="request-edit-status" style="text-align:center;margin-top:6px;"></p>
+      </div>
     </main>
   </div>
 
@@ -1365,6 +1371,16 @@
     </div>
   </aside>
 
+  <!-- Edit Request Bottom Sheet -->
+  <div class="sheet" id="edit-req-sheet">
+    <div class="sheet-grab"></div>
+    <h3 style="margin:0 0 6px;font-size:18px;font-weight:800;">수정 요청</h3>
+    <p class="hero-sub" style="margin-bottom:14px;">관리자에게 수정 권한을 요청합니다. 간단한 사유를 남길 수 있어요.</p>
+    <input type="text" id="edit-req-reason" maxlength="100" placeholder="예: 음료 오타 수정 필요" style="margin-bottom:12px;" />
+    <button type="button" class="btn-primary" id="btn-send-edit-req" style="height:50px;margin-bottom:8px;">요청 보내기</button>
+    <button type="button" class="btn-ghost" id="btn-close-edit-req">취소</button>
+  </div>
+
   <!-- #08 Bottom Sheet + #101 3D Tilt Card -->
   <div class="sheet" id="detail-sheet">
     <div class="sheet-grab"></div>
@@ -1386,7 +1402,7 @@
     const LOCAL_DEMO_KEY = 'arskin_manitto_demo_db_v1';
     const ADMIN_PIN_SESSION_KEY = 'arskin_manitto_admin_pin_v1';
 
-    let state = { members: MEMBERS, revealed: [], tempEditUsers: [], responses: [] };
+    let state = { members: MEMBERS, revealed: [], tempEditUsers: [], editRequests: [], responses: [] };
     let formOX = { gotLetter: '', gaveLetter: '' };
     let photoBase64 = '';
     let photoMime = 'image/jpeg';
@@ -1492,7 +1508,7 @@
       if (raw) {
         try { state = JSON.parse(raw); recalcDemoScores(); return; } catch (e) {}
       }
-      state = { members: MEMBERS, revealed: [], tempEditUsers: [], responses: [] };
+      state = { members: MEMBERS, revealed: [], tempEditUsers: [], editRequests: [], responses: [] };
     }
     function saveDemoState() {
       recalcDemoScores();
@@ -1540,6 +1556,7 @@
           members: data.members || MEMBERS,
           revealed: data.revealed || [],
           tempEditUsers: data.tempEditUsers || [],
+          editRequests: data.editRequests || [],
           responses: data.responses || []
         };
         renderAll();
@@ -1562,6 +1579,7 @@
           members: data.members || MEMBERS,
           revealed: data.revealed || [],
           tempEditUsers: data.tempEditUsers || [],
+          editRequests: data.editRequests || [],
           responses: data.responses || []
         };
       }
@@ -1601,9 +1619,21 @@
         saveDemoState();
         return { ok: true };
       }
+      if (p.action === 'request_edit') {
+        const reqs = (state.editRequests || []).filter(x => x.name !== p.name);
+        reqs.push({ name: p.name, reason: p.reason || '', at: new Date().toISOString() });
+        state.editRequests = reqs;
+        saveDemoState();
+        return { ok: true };
+      }
       if (p.action === 'admin_toggle_edit') {
         const set = new Set(state.tempEditUsers);
-        if (p.allowed) set.add(p.name); else set.delete(p.name);
+        if (p.allowed) {
+          set.add(p.name);
+          state.editRequests = (state.editRequests || []).filter(x => x.name !== p.name);
+        } else {
+          set.delete(p.name);
+        }
         state.tempEditUsers = Array.from(set);
         saveDemoState();
         return { ok: true };
@@ -1889,8 +1919,12 @@
 
     function renderMySummary(r) {
       const canEdit = (state.tempEditUsers || []).includes(r.name);
-      $('edit-lock-badge').textContent = canEdit ? '임시 수정 열림' : '수정 잠금';
+      const pendingReq = (state.editRequests || []).find(x => x.name === r.name);
+      $('edit-lock-badge').textContent = canEdit ? '임시 수정 열림' : '잠금';
       $('temp-edit-action').classList.toggle('hidden', !canEdit);
+      $('btn-request-edit').classList.toggle('hidden', canEdit);
+      $('btn-request-edit').textContent = pendingReq ? '수정 요청 완료 (재요청)' : '수정 요청';
+      $('request-edit-status').textContent = canEdit ? '' : (pendingReq ? `요청 전달됨${pendingReq.reason ? ' · ' + pendingReq.reason : ''}` : '');
       const acr = parseAcrostic(r.acrostic).map(x => `${x.char} : ${x.text || '-'}`).join('\n') || '-';
       const isRev = (state.revealed || []).includes(r.name);
       const rows = [
@@ -1984,13 +2018,20 @@
       $('backdrop').classList.remove('open');
       $('admin-drawer').classList.remove('open');
       $('detail-sheet').classList.remove('open');
+      $('edit-req-sheet').classList.remove('open');
     }
 
     function renderAdminLists() {
       const revSet = new Set(state.revealed || []);
       const editSet = new Set(state.tempEditUsers || []);
+      const reqMap = {};
+      (state.editRequests || []).forEach(q => { reqMap[q.name] = q; });
       const byName = {};
       (state.responses || []).forEach(r => { byName[r.name] = r; });
+
+      const permTabBtn = $('drawer-seg').querySelector('[data-tab="perms"]');
+      const reqCount = Object.keys(reqMap).length;
+      permTabBtn.textContent = reqCount > 0 ? `임시 수정 권한 (${reqCount})` : '임시 수정 권한';
 
       $('admin-reveal-list').innerHTML = MEMBERS.map(name => {
         const isRev = revSet.has(name);
@@ -2005,13 +2046,16 @@
           </div>`;
       }).join('');
 
-      $('admin-perms-list').innerHTML = MEMBERS.map(name => {
+      const sortedPerms = MEMBERS.slice().sort((a, b) => (reqMap[b] ? 1 : 0) - (reqMap[a] ? 1 : 0));
+      $('admin-perms-list').innerHTML = sortedPerms.map(name => {
         const isOn = editSet.has(name);
+        const q = reqMap[name];
+        const sub = isOn ? '임시 수정 허용 중' : (q ? `수정 요청됨${q.reason ? ' · ' + q.reason : ''}` : '수정 잠금');
         return `
           <div class="admin-row">
             <div>
-              <div class="admin-name">${escapeHtml(name)}</div>
-              <div class="admin-sub">${isOn ? '임시 수정 허용 중' : '수정 잠금'}</div>
+              <div class="admin-name">${escapeHtml(name)} ${q ? '<span class="rank-badge" style="margin-left:4px;color:var(--purple-deep);background:#F2F0FD;">요청</span>' : ''}</div>
+              <div class="admin-sub">${escapeHtml(sub)}</div>
             </div>
             <button type="button" class="switch ${isOn ? 'on' : ''}" data-act="edit" data-name="${escapeHtml(name)}" data-next="${isOn ? '0' : '1'}" aria-label="${escapeHtml(name)} 임시 수정 토글"></button>
           </div>`;
@@ -2192,7 +2236,32 @@
       $('btn-open-drawer').addEventListener('click', openDrawer);
       $('btn-close-drawer').addEventListener('click', closeOverlays);
       $('btn-close-sheet').addEventListener('click', closeOverlays);
+      $('btn-close-edit-req').addEventListener('click', closeOverlays);
       $('backdrop').addEventListener('click', closeOverlays);
+
+      $('btn-request-edit').addEventListener('click', () => {
+        $('backdrop').classList.add('open');
+        $('edit-req-sheet').classList.add('open');
+        setTimeout(() => $('edit-req-reason')?.focus(), 200);
+      });
+
+      $('btn-send-edit-req').addEventListener('click', async () => {
+        const me = getCurrentUser();
+        if (!me) return showToast('응답 제출 후 요청할 수 있습니다');
+        const btn = $('btn-send-edit-req');
+        btn.disabled = true; btn.textContent = '전송 중...';
+        try {
+          await postAction({ action: 'request_edit', name: me, reason: $('edit-req-reason').value.trim() });
+          $('edit-req-reason').value = '';
+          closeOverlays();
+          showSuccessCheck('요청 전송 완료');
+          renderAll();
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          btn.disabled = false; btn.textContent = '요청 보내기';
+        }
+      });
 
       // #20 OTP 4-Digit Input auto-advance
       const otpBoxes = Array.from(document.querySelectorAll('.otp-box'));

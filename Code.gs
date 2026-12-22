@@ -14,6 +14,8 @@ const SHEET_RESPONSES = 'responses';
 const SHEET_CONFIG = 'config';
 const DRIVE_FOLDER_NAME = '아르스킨_마니또_파파라치';
 const DEFAULT_ADMIN_PIN = '1218';
+// 수정 요청 시 즉시 알림 받을 이메일 (빈 문자열이면 이메일 알림 생략)
+const ADMIN_NOTIFY_EMAIL = 'giantq1112@gmail.com';
 
 const MEMBERS = [
   '홍현석', '박선희', '전성환', '양욱정', '차가영',
@@ -64,6 +66,9 @@ function doPost(e) {
     }
     if (action === 'claim_bonus') {
       return jsonResponse_(handleClaimBonus_(body));
+    }
+    if (action === 'request_edit') {
+      return jsonResponse_(handleRequestEdit_(body));
     }
     if (action === 'admin_verify') {
       const cfg = getConfig_();
@@ -187,11 +192,40 @@ function handleToggleReveal_(name, revealed) {
   return { ok: true, ...buildState_() };
 }
 
+function handleRequestEdit_(body) {
+  const name = String(body.name || '').trim();
+  const reason = String(body.reason || '').trim().slice(0, 120);
+  if (!name) throw new Error('이름을 확인해 주세요.');
+
+  const cfg = getConfig_();
+  const reqs = Array.isArray(cfg.editRequests) ? cfg.editRequests.filter(x => x.name !== name) : [];
+  reqs.push({ name: name, reason: reason, at: new Date().toISOString() });
+  setConfigValue_('editRequests', reqs);
+
+  if (ADMIN_NOTIFY_EMAIL) {
+    try {
+      MailApp.sendEmail({
+        to: ADMIN_NOTIFY_EMAIL,
+        subject: '[Arskin 마니또] ' + name + '님 수정 요청',
+        body: name + '님이 응답 수정을 요청했습니다.\n사유: ' + (reason || '(입력 없음)') + '\n\n관리자 설정 드로어 → 임시 수정 권한 탭에서 ON 해 주세요.'
+      });
+    } catch (e) {}
+  }
+
+  return { ok: true, ...buildState_() };
+}
+
 function handleToggleEdit_(name, allowed) {
   const cfg = getConfig_();
   const set = new Set(cfg.tempEditUsers || []);
-  if (allowed) set.add(name);
-  else set.delete(name);
+  if (allowed) {
+    set.add(name);
+    // 승인 시 대기 중이던 수정 요청 제거
+    const reqs = (cfg.editRequests || []).filter(x => x.name !== name);
+    setConfigValue_('editRequests', reqs);
+  } else {
+    set.delete(name);
+  }
   setConfigValue_('tempEditUsers', Array.from(set));
   return { ok: true, ...buildState_() };
 }
@@ -276,10 +310,11 @@ function ensureSetup_() {
   let cfgSheet = ss.getSheetByName(SHEET_CONFIG);
   if (!cfgSheet) {
     cfgSheet = ss.insertSheet(SHEET_CONFIG);
-    cfgSheet.getRange(1, 1, 4, 2).setValues([
+    cfgSheet.getRange(1, 1, 5, 2).setValues([
       ['key', 'value'],
       ['revealed', '[]'],
       ['tempEditUsers', '[]'],
+      ['editRequests', '[]'],
       ['adminPin', DEFAULT_ADMIN_PIN]
     ]);
     cfgSheet.setFrozenRows(1);
@@ -321,11 +356,11 @@ function upsertResponse_(record) {
 function getConfig_() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_CONFIG);
   const data = sheet.getDataRange().getValues();
-  const cfg = { revealed: [], tempEditUsers: [], adminPin: DEFAULT_ADMIN_PIN };
+  const cfg = { revealed: [], tempEditUsers: [], editRequests: [], adminPin: DEFAULT_ADMIN_PIN };
   for (let i = 1; i < data.length; i++) {
     const k = data[i][0];
     const v = data[i][1];
-    if (k === 'revealed' || k === 'tempEditUsers') {
+    if (k === 'revealed' || k === 'tempEditUsers' || k === 'editRequests') {
       try { cfg[k] = JSON.parse(v || '[]'); } catch (e) { cfg[k] = []; }
     } else if (k === 'adminPin') {
       cfg.adminPin = String(v || DEFAULT_ADMIN_PIN);
@@ -361,6 +396,7 @@ function buildState_() {
     members: MEMBERS,
     revealed: cfg.revealed || [],
     tempEditUsers: cfg.tempEditUsers || [],
+    editRequests: cfg.editRequests || [],
     responses: responses,
     serverTime: new Date().toISOString()
   };
