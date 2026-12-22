@@ -1215,24 +1215,56 @@
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
-    #confetti-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 150; }
+    #confetti-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1000; }
     /* ===== LIVE STAGE SPOTLIGHT & RED-PEN GRADING ===== */
-    .live-stage-overlay {
-      position: fixed; inset: 0; z-index: 950;
-      display: flex; align-items: center; justify-content: center;
-      padding: 18px 14px;
-      background: radial-gradient(circle at 50% 24%, rgba(120,103,228,.22), rgba(18,18,22,.96) 62%);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      opacity: 0; pointer-events: none; transition: opacity .28s ease;
+    /* LIVE 바텀시트: open(풀 화면) / mini(하단 인디케이터) / closed */
+    .live-stage-overlay { position: fixed; inset: 0; z-index: 950; pointer-events: none; }
+    .live-sheet {
+      position: absolute; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto;
+      height: calc(100dvh - env(safe-area-inset-top, 0px) - 8px);
+      display: flex; flex-direction: column; pointer-events: auto;
+      background: radial-gradient(circle at 50% 18%, rgba(120,103,228,.30), #121216 62%), #121216; /* 뒤 화면이 비치지 않게 바탕색 고정 */
+      border-radius: 24px 24px 0 0; box-shadow: 0 -12px 40px rgba(0,0,0,.35);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transform: translateY(105%); transition: transform .38s cubic-bezier(.2,.9,.2,1);
     }
-    .live-stage-overlay.open { opacity: 1; pointer-events: auto; }
+    .live-stage-overlay[data-mode="open"] .live-sheet { transform: translateY(0); }
+    .live-stage-overlay[data-mode="mini"] .live-sheet { transform: translateY(calc(100% - 64px - env(safe-area-inset-bottom, 0px))); }
+    body.drawer-open .live-stage-overlay { display: none; }
+    .live-sheet-handle {
+      position: relative; height: 64px; flex-shrink: 0; touch-action: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      color: #fff; font-size: 14px; font-weight: 800; letter-spacing: -.01em;
+    }
+    .live-sheet-handle::before {
+      content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px;
+      border-radius: 99px; background: rgba(255,255,255,.35);
+    }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #E53935; box-shadow: 0 0 0 4px rgba(229,57,53,.22); }
+    .live-sheet-body {
+      flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+      padding: 0 14px 18px; display: flex; flex-direction: column; align-items: center;
+    }
+    .live-stage-overlay[data-mode="mini"] .live-sheet-body { visibility: hidden; }
+    .live-sheet-body .stage-card { max-height: none; transform: none; margin-top: 4px; }
+    body.live-mini .app { padding-bottom: calc(88px + var(--safe-bottom)); }
+    body.live-mini .toast { bottom: calc(84px + var(--safe-bottom)); }
+    .live-panel { width: 100%; max-width: 380px; text-align: center; color: #fff; padding: 36px 8px 12px; }
+    .live-panel h2 { font-size: 30px; font-weight: 900; letter-spacing: -.03em; margin: 10px 0 8px; }
+    .live-panel p { font-size: 15px; color: #C9C9D1; line-height: 1.6; margin: 0; }
+    .live-panel .live-big-btn { margin-top: 28px; height: 60px; font-size: 18px; font-weight: 800; }
+    .live-panel .live-sub-btn { margin-top: 10px; height: 44px; color: #E4E4E7; border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.06); }
+    .live-stat { display: inline-flex; gap: 6px; align-items: center; margin-top: 18px; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.08); font-size: 13px; font-weight: 700; color: #E4E4E7; }
+    .final-row-name { font-size: 16px; font-weight: 800; color: #18181B; }
+    .stage-countdown.small { font-size: 26px; font-weight: 800; color: #D4D4D8; text-shadow: none; animation: none; margin-top: 30vh; }
+    #spectator-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #F4F2FE; font-size: 13px; font-weight: 700; color: var(--purple-deep); }
+    #spectator-bar.hidden { display: none; }
     .stage-card {
       width: 100%; max-width: 404px; max-height: 92dvh; overflow-y: auto;
       background: #fff; border-radius: 28px; padding: 22px 18px 18px;
       box-shadow: 0 28px 80px rgba(0,0,0,.45);
       transform: translateY(18px) scale(.97); transition: transform .35s cubic-bezier(.2,.9,.2,1);
     }
-    .live-stage-overlay.open .stage-card { transform: translateY(0) scale(1); }
     .stage-eyebrow {
       text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .06em;
       color: var(--purple); margin-bottom: 6px;
@@ -1243,7 +1275,7 @@
       letter-spacing: -.03em; margin: 2px 0 14px;
     }
     .stage-photo-box {
-      position: relative; width: 100%; aspect-ratio: 4/3; border-radius: 18px;
+      position: relative; width: 100%; aspect-ratio: 16/10; max-height: 30dvh; border-radius: 18px;
       overflow: hidden; background: linear-gradient(180deg,#F3F2FA,#E8E5F8);
       border: 1px solid #E4E4E7; display: flex; align-items: center; justify-content: center;
       margin-bottom: 14px;
@@ -1381,15 +1413,14 @@
 
     <div id="demo-banner" class="demo-banner hidden">
       <span>미리보기 · 구글 시트 연결 전 (이 기기에만 저장)</span>
-      <button type="button" id="btn-demo-reveal" class="icon-btn" style="height:28px;font-size:11px;padding:0 10px;">테스트 공개</button>
     </div>
 
-    <!-- WAITING VIEW (until 2026-12-23 20:00 KST) -->
+    <!-- WAITING VIEW (MC가 「행사 시작」을 누를 때까지) -->
     <main id="view-waiting" class="view hidden">
       <div class="waiting-wrap">
-        <div class="waiting-pill">제출 완료 · 응답 잠금</div>
-        <h1 class="waiting-title">이 페이지는 20시에 오픈합니다!</h1>
-        <p class="waiting-sub">12월 23일(수) 오후 8시 · 아르스킨 연말 회식<br />공개 전까지는 아무도 결과를 볼 수 없어요.</p>
+        <div class="waiting-pill" id="waiting-pill">제출 완료 · 응답 잠금</div>
+        <h1 class="waiting-title" id="waiting-title">21시 30분, 라이브로 함께 열어요</h1>
+        <p class="waiting-sub">12월 23일(수) 아르스킨 연말 회식<br />MC가 행사를 시작하면 모두의 화면이 동시에 열려요.</p>
         <div class="countdown-grid" aria-live="polite">
           <div class="cd-box"><div class="cd-num" id="cd-h">00</div><div class="cd-lbl">시간</div></div>
           <div class="cd-sep">:</div>
@@ -1589,6 +1620,10 @@
 
     <!-- BOARD VIEW -->
     <main id="view-board" class="view hidden">
+      <div id="spectator-bar" class="hidden">
+        <span>관전 중이에요</span>
+        <button type="button" class="mc-mini-btn" id="btn-spectator-pick">내 이름으로 보기</button>
+      </div>
       <section class="section stagger d1">
         <div class="section-head">
           <h2 class="section-title">매칭 관계도</h2>
@@ -1604,10 +1639,10 @@
           <span class="section-meta shimmer-text" id="bonus-state-badge">공개 대기중</span>
         </div>
         <div id="bonus-container"></div>
-        <p class="helper" style="margin-top:10px;">공개 후 1회만 선택할 수 있으며, 확정 시 변경할 수 없습니다.</p>
+        <p class="helper" style="margin-top:10px;">공개되면 서버가 자동으로 채점해요. 따로 누를 필요 없어요.</p>
       </section>
 
-      <section class="section stagger d3">
+      <section class="section stagger d3 hidden" id="score-section">
         <div class="section-head">
           <h2 class="section-title">점수 현황</h2>
           <span class="section-meta" id="submitted-count">0 / 11 제출</span>
@@ -1695,11 +1730,16 @@
             <button type="button" class="btn-ghost" id="btn-reveal-all" style="height:38px;font-size:12.5px;">전체 공개</button>
             <button type="button" class="btn-ghost" id="btn-hide-all" style="height:38px;font-size:12.5px;">전체 숨김</button>
           </div>
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <button type="button" class="btn-primary" id="btn-admin-start" style="height:42px;font-size:13px;">행사 시작</button>
+            <button type="button" class="btn-primary" id="btn-admin-final" style="height:42px;font-size:13px;">최종 공개</button>
+          </div>
           <div id="mc-live-bar" class="mc-live-bar hidden">
             <span id="mc-live-status" style="font-weight:700;color:#18181B;">진행 중</span>
             <button type="button" class="mc-mini-btn" id="btn-mc-clear">오버레이 닫기</button>
           </div>
           <div id="admin-reveal-list"></div>
+          <button type="button" class="btn-ghost" id="btn-admin-reset" style="height:38px;font-size:12px;margin-top:14px;color:var(--text-sub);">라이브 초기화 (리허설 후 원상복구)</button>
         </div>
         <div id="tab-perms" class="hidden">
           <p class="helper" style="margin:0 0 10px;">스위치를 켠 사람만 하단 <b>내가 작성한 내용</b>에 수정 버튼이 잠깐 열려요.</p>
@@ -1732,7 +1772,10 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbyDZ-wl7Ybdz5LvLPJc1sWEOoB5QYn6OlM3zyMVW_Xi1y8vXYDcjEu9crQKw5MGV1V8/exec";
     const OPEN_AT_MS = new Date('2026-12-23T20:00:00+09:00').getTime();
     let countdownTimer = null;
-    let wasWaitingBeforeOpen = false;
+    let clockOffset = -Infinity;   // 서버시각 - 기기시각 (여러 번 받은 값 중 최댓값)
+    let failStreak = 0;
+    let forceSurvey = false;       // 관전 모드에서 「내 이름으로 보기」를 눌렀을 때
+    const REVEAL_DELAY_MS = 7000;  // MC가 공개를 누르고 7초 뒤 모든 폰에서 동시에 3·2·1
 
     function isBeforeOpenTime() {
       return Date.now() < OPEN_AT_MS;
@@ -1742,12 +1785,9 @@
       const diff = OPEN_AT_MS - Date.now();
       if (diff <= 0) {
         if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
-        if (wasWaitingBeforeOpen) {
-          wasWaitingBeforeOpen = false;
-          fireConfetti();
-          renderAll();
-          showToast('20시 오픈! 결과를 확인해 보세요 🎉');
-        }
+        ['cd-h', 'cd-m', 'cd-s'].forEach(id => { const el = $(id); if (el) el.textContent = '00'; });
+        if ($('waiting-title')) $('waiting-title').textContent = 'LIVE 대기 중';
+        if ($('waiting-pill')) $('waiting-pill').textContent = 'MC가 곧 시작해요';
         return;
       }
       const totalSec = Math.floor(diff / 1000);
@@ -1767,6 +1807,7 @@
       }
     }
 
+    const honor = (n) => (/님$/.test(String(n || '')) ? n : n + '님');
     const MEMBERS = [
       '홍현석', '박선희', '전성환', '양욱정', '차가영',
       '장혜린', '문다솜', '이미영', '정지은', '백윤정', '유희지'
@@ -1774,9 +1815,28 @@
 
     const LOCAL_USER_KEY = 'arskin_manitto_user_v1';
     const LOCAL_DEMO_KEY = 'arskin_manitto_demo_db_v1';
+    const MYREC_KEY = 'arskin_manitto_myrec_v1';
     const ADMIN_PIN_SESSION_KEY = 'arskin_manitto_admin_pin_v1';
 
-    let state = { members: MEMBERS, revealed: [], tempEditUsers: [], editRequests: [], responses: [] };
+    let state = { members: MEMBERS, revealed: [], tempEditUsers: [], editRequests: [], responses: [], liveStage: null, eventStarted: false, finalShown: false, loaded: false };
+
+    function applyState(data) {
+      state = {
+        members: data.members || MEMBERS,
+        revealed: data.revealed || [],
+        tempEditUsers: data.tempEditUsers || [],
+        editRequests: data.editRequests || [],
+        liveStage: data.liveStage || null,
+        eventStarted: !!data.eventStarted,
+        finalShown: !!data.finalShown,
+        responses: data.responses || [],
+        loaded: true
+      };
+      if (data.serverTime) clockOffset = Math.max(clockOffset, Date.parse(data.serverTime) - Date.now());
+    }
+    function serverNow() { return Date.now() + (isFinite(clockOffset) ? clockOffset : 0); }
+    function isEventLive() { return !!state.eventStarted; }
+    function isAdminUnlocked() { return !!sessionStorage.getItem(ADMIN_PIN_SESSION_KEY); }
     let formOX = { gotLetter: '', gaveLetter: '' };
     let photoBase64 = '';
     let photoMime = 'image/jpeg';
@@ -1912,7 +1972,7 @@
       });
     }
 
-    async function fetchState(showSkeleton = false) {
+    async function fetchState(showSkeleton = false, silent = false) {
       if (showSkeleton && !$('view-board').classList.contains('hidden')) {
         $('scoreboard-list').innerHTML = '<div class="skel" style="margin-bottom:10px;"></div><div class="skel" style="width:72%;"></div>';
       }
@@ -1923,19 +1983,21 @@
         return;
       }
       try {
-        const res = await fetch(API_URL + '?t=' + Date.now());
+        const pin = sessionStorage.getItem(ADMIN_PIN_SESSION_KEY);
+        const res = pin
+          ? await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin_state', pin }) })
+          : await fetch(API_URL + '?t=' + Date.now());
         const data = await res.json();
-        if (!data.ok) throw new Error(data.error || '조회 실패');
-        state = {
-          members: data.members || MEMBERS,
-          revealed: data.revealed || [],
-          tempEditUsers: data.tempEditUsers || [],
-          editRequests: data.editRequests || [],
-          responses: data.responses || []
-        };
+        if (!data.ok) {
+          if (pin && /PIN/.test(data.error || '')) { sessionStorage.removeItem(ADMIN_PIN_SESSION_KEY); showToast('관리자 PIN이 바뀌었어요. 다시 로그인해 주세요.'); }
+          throw new Error(data.error || '조회 실패');
+        }
+        applyState(data);
+        failStreak = 0;
         renderAll();
       } catch (err) {
-        showToast('불러오기 실패: ' + err.message);
+        failStreak++;
+        if (!silent || failStreak === 3) showToast('연결이 불안정해요. 자동으로 다시 시도할게요');
       }
     }
 
@@ -1948,15 +2010,7 @@
       });
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || '저장 실패');
-      if (data.responses) {
-        state = {
-          members: data.members || MEMBERS,
-          revealed: data.revealed || [],
-          tempEditUsers: data.tempEditUsers || [],
-          editRequests: data.editRequests || [],
-          responses: data.responses || []
-        };
-      }
+      if (data.responses) applyState(data);
       return data;
     }
 
@@ -1985,7 +2039,7 @@
         saveDemoState();
         return { ok: true };
       }
-      if (p.action === 'admin_verify') return { ok: String(p.pin) === '1218' };
+      if (p.action === 'admin_verify') return { ok: String(p.pin).length === 4 }; // 미리보기 전용
       if (p.action === 'admin_toggle_reveal') {
         const set = new Set(state.revealed);
         if (p.revealed) set.add(p.name); else set.delete(p.name);
@@ -2150,10 +2204,10 @@
       badgeEl.textContent = reqCount;
       badgeEl.classList.toggle('hidden', reqCount === 0);
       const myRec = getMyResponse();
+      const live = isEventLive();
       if (myRec && !isEditingMode) {
         $('view-survey').classList.add('hidden');
-        if (isBeforeOpenTime()) {
-          wasWaitingBeforeOpen = true;
+        if (!live) {
           $('view-board').classList.add('hidden');
           $('view-waiting').classList.remove('hidden');
           document.documentElement.classList.add('waiting-locked');
@@ -2166,16 +2220,10 @@
           $('waiting-request-status').textContent = canEdit ? '' : (pendingReq ? `요청 전달됨${pendingReq.reason ? ' · ' + pendingReq.reason : ''}` : '');
           ensureCountdownTimer();
         } else {
-          $('view-waiting').classList.add('hidden');
-          document.documentElement.classList.remove('waiting-locked');
-          document.body.classList.remove('waiting-locked');
-          $('view-board').classList.remove('hidden');
-          renderCircles();
-          renderBonusSection(myRec);
-          renderScoreboard();
-          renderMySummary(myRec);
-          renderLiveStageIfNeeded();
+          showBoard(myRec);
         }
+      } else if (live && !isEditingMode && !forceSurvey) {
+        showBoard(null); // 미제출자·새 기기: 관전 모드
       } else {
         $('view-waiting').classList.add('hidden');
         document.documentElement.classList.remove('waiting-locked');
@@ -2183,10 +2231,32 @@
         $('view-survey').classList.remove('hidden');
         $('view-board').classList.add('hidden');
       }
+      renderLiveStageIfNeeded();
       if (sessionStorage.getItem(ADMIN_PIN_SESSION_KEY)) renderAdminLists();
     }
 
+    function showBoard(myRec) {
+      $('view-survey').classList.add('hidden');
+      $('view-waiting').classList.add('hidden');
+      document.documentElement.classList.remove('waiting-locked');
+      document.body.classList.remove('waiting-locked');
+      $('view-board').classList.remove('hidden');
+      $('spectator-bar').classList.toggle('hidden', !!myRec);
+      $('bonus-section').classList.toggle('hidden', !myRec);
+      $('acc-summary').classList.toggle('hidden', !myRec);
+      $('btn-request-edit').parentElement.classList.toggle('hidden', !myRec);
+      $('score-section').classList.toggle('hidden', !state.finalShown);
+      renderCircles();
+      if (myRec) { renderBonusSection(myRec); renderMySummary(myRec); }
+      if (state.finalShown) renderScoreboard();
+    }
+
+    let lastGraphSig = '';
     function renderCircles() {
+      const revArr = state.revealed || [];
+      const sig = JSON.stringify([revArr, (state.responses || []).filter(r => revArr.includes(r.name)).map(r => [r.name, r.pickedManitto])]);
+      if (sig === lastGraphSig && $('circles-grid').firstElementChild) return; // 같은 내용이면 화살표 애니메이션을 다시 돌리지 않음
+      lastGraphSig = sig;
       const revSet = new Set(state.revealed || []);
       $('reveal-count').textContent = `${revSet.size} / ${MEMBERS.length}`;
 
@@ -2258,40 +2328,23 @@
     function renderBonusSection(myRec) {
       const isRev = (state.revealed || []).includes(myRec.name);
       const badge = $('bonus-state-badge');
-      badge.textContent = isRev ? '선택 가능' : '공개 대기중';
+      badge.textContent = isRev ? '자동 채점 완료' : '공개 대기중';
       badge.classList.toggle('shimmer-text', !isRev);
-
       const items = [
-        { field: 'bonus98', num: '98', title: '마니또 상대방에게 정체 들키지 않기', pts: 40, oLabel: 'O 안 들킴 (+40점)', xLabel: 'X 들킴 (0점)' },
-        { field: 'bonus99', num: '99', title: '본인의 마니또 맞히기', pts: 30, oLabel: 'O 정답 (+30점)', xLabel: 'X 오답 (0점)' }
+        { field: 'bonus98', num: '98', title: '마니또 상대방에게 정체 들키지 않기', pts: 40 },
+        { field: 'bonus99', num: '99', title: '본인의 마니또 맞히기', pts: 30 }
       ];
       $('bonus-container').innerHTML = items.map(it => {
-        const val = myRec[it.field] || '';
-        const locked = !isRev || !!val;
-        const statusText = val ? (val === 'O' ? `완료 (+${it.pts}점)` : '완료 (0점)') : (isRev ? '1회 선택 가능' : '공개 후 활성');
+        const val = isRev ? (myRec[it.field] || '') : '';
+        const statusText = !isRev ? '공개 후 자동 채점' : (val === 'O' ? `O · +${it.pts}점` : (val === 'X' ? 'X · 0점' : (it.field === 'bonus98' ? '최종 시상에서 공개' : '채점 중')));
         return `
           <div class="bonus-card">
             <div class="bonus-head">
               <div class="bonus-title">${it.num}. ${it.title}</div>
               <div class="bonus-status ${val ? 'done' : ''}">${statusText}</div>
             </div>
-            <div class="bonus-btns">
-              <button type="button" class="bonus-btn ${val === 'O' ? 'chosen' : ''}" data-field="${it.field}" data-val="O" ${locked ? 'disabled' : ''}>${it.oLabel}</button>
-              <button type="button" class="bonus-btn ${val === 'X' ? 'chosen' : ''}" data-field="${it.field}" data-val="X" ${locked ? 'disabled' : ''}>${it.xLabel}</button>
-            </div>
           </div>`;
       }).join('');
-      $('bonus-container').querySelectorAll('.bonus-btn:not(:disabled)').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          try {
-            btn.disabled = true;
-            await postAction({ action: 'claim_bonus', name: myRec.name, field: btn.dataset.field, value: btn.dataset.val });
-            if (btn.dataset.val === 'O') { fireConfetti(); showSuccessCheck(`+${btn.dataset.field === 'bonus98' ? 40 : 30}점 반영!`); }
-            else showToast('기록 완료! 이제 변경할 수 없어요.');
-            renderAll();
-          } catch (err) { showToast(err.message); renderAll(); }
-        });
-      });
     }
 
     function renderScoreboard() {
@@ -2318,6 +2371,9 @@
     }
 
     function renderMySummary(r) {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(MYREC_KEY) || '{}'); } catch (e) {}
+      r = Object.assign({}, saved.name === r.name ? saved : {}, r);
       const canEdit = (state.tempEditUsers || []).includes(r.name);
       const pendingReq = (state.editRequests || []).find(x => x.name === r.name);
       $('edit-lock-badge').textContent = canEdit ? '임시 수정 열림' : '잠금';
@@ -2334,9 +2390,9 @@
         ['04 예상 마니또', r.guessMyManitto || '-'],
         ['05 손편지 수령', r.gotLetter || '-'],
         ['05-1 받은 칭찬 쪽지', `${r.gotNotesCount || 0}장`],
-        ['03-1 담당 마니또', r.pickedManitto || '-'],
-        ['06 마니또 선호 음료', `${r.targetDrink || '-'} (${r.targetDrink ? 2.5 : 0}점)`],
-        ['07 마니또 선호 음식', `${r.targetFood || '-'} (${r.targetFood ? 2.5 : 0}점)`],
+        ['03-1 담당 마니또', r.pickedManitto || '공개 후 표시'],
+        ['06 마니또 선호 음료', `${r.targetDrink || '-'} · ${isRev ? (r.drinkOk ? 'O +2.5점' : 'X 0점') : '공개 후 채점'}`],
+        ['07 마니또 선호 음식', `${r.targetFood || '-'} · ${isRev ? (r.foodOk ? 'O +2.5점' : 'X 0점') : '공개 후 채점'}`],
         ['08 이름 삼행시', acr],
         ['09 손하트 파파라치', r.photoUrl ? '첨부 완료 (10점)' : '미첨부 (0점)'],
         ['10 손편지 전달', `${r.gaveLetter || '-'} (${r.gaveLetter === 'O' ? 10 : 0}점)`],
@@ -2358,25 +2414,25 @@
               <div class="tilt-glare"></div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
                 <span style="font-size:11.5px;font-weight:600;opacity:0.7;">ARSKIN MANITTO 2026</span>
-                <span style="font-size:12px;font-weight:700;">${reward ? `시술금액권 ${reward}` : '미션 진행'}</span>
+                <span style="font-size:12px;font-weight:700;">${state.finalShown ? (reward ? `시술금액권 ${reward}` : '구간 전') : '점수는 마지막에 공개'}</span>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:flex-end;">
                 <div>
                   <div style="font-size:22px;font-weight:800;letter-spacing:-0.02em;">${escapeHtml(r.name)}</div>
                   <div style="font-size:13px;opacity:0.8;margin-top:4px;">뽑은 마니또 · <b>${escapeHtml(r.pickedManitto || '-')}</b></div>
                 </div>
-                <div style="font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;">${Number(r.totalScore || 0)}<span style="font-size:14px;font-weight:600;opacity:0.75;">점</span></div>
+                <div style="font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;">${state.finalShown ? Number(r.totalScore || 0) : '??'}<span style="font-size:14px;font-weight:600;opacity:0.75;">점</span></div>
               </div>
             </div>
           </div>
           ${r.photoUrl ? `<img src="${escapeHtml(r.photoUrl)}" alt="파파라치 사진" style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;margin-bottom:12px;" />` : ''}
-          <div class="ro-row"><span class="ro-k">06 마니또 선호 음료</span><span class="ro-v">${escapeHtml(r.targetDrink || '-')}</span></div>
-          <div class="ro-row"><span class="ro-k">07 마니또 선호 음식</span><span class="ro-v">${escapeHtml(r.targetFood || '-')}</span></div>
+          <div class="ro-row"><span class="ro-k">06 마니또 선호 음료</span><span class="ro-v">${escapeHtml(r.targetDrink || '-')} · ${r.drinkOk ? 'O' : 'X'}</span></div>
+          <div class="ro-row"><span class="ro-k">07 마니또 선호 음식</span><span class="ro-v">${escapeHtml(r.targetFood || '-')} · ${r.foodOk ? 'O' : 'X'}</span></div>
           <div class="ro-row"><span class="ro-k">08 이름 삼행시</span><span class="ro-v">${escapeHtml(acr)}</span></div>
           <div class="ro-row"><span class="ro-k">10 손편지 전달</span><span class="ro-v">${escapeHtml(r.gaveLetter || '-')}</span></div>
-          <div class="ro-row"><span class="ro-k">11 칭찬 쪽지</span><span class="ro-v">${Number(r.noteScore || 0)}점</span></div>
-          <div class="ro-row"><span class="ro-k">98 정체 비공개 (40점)</span><span class="ro-v">${r.bonus98 || '대기'}</span></div>
-          <div class="ro-row"><span class="ro-k">99 마니또 추리 (30점)</span><span class="ro-v">${r.bonus99 || '대기'}</span></div>`;
+          ${state.finalShown ? `<div class="ro-row"><span class="ro-k">11 칭찬 쪽지</span><span class="ro-v">${Number(r.noteScore || 0)}점</span></div>
+          <div class="ro-row"><span class="ro-k">98 정체 비공개 (40점)</span><span class="ro-v">${escapeHtml(r.bonus98 || '대기')}</span></div>` : ''}
+          <div class="ro-row"><span class="ro-k">99 마니또 추리 (30점)</span><span class="ro-v">${escapeHtml(r.bonus99 || '대기')}</span></div>`;
         bindTiltCard();
       }
       $('backdrop').classList.add('open');
@@ -2401,6 +2457,7 @@
     }
 
     function openDrawer() {
+      document.body.classList.add('drawer-open');
       $('backdrop').classList.add('open');
       $('admin-drawer').classList.add('open');
       if (sessionStorage.getItem(ADMIN_PIN_SESSION_KEY)) {
@@ -2415,6 +2472,7 @@
     }
 
     function closeOverlays() {
+      document.body.classList.remove('drawer-open');
       $('backdrop').classList.remove('open');
       $('admin-drawer').classList.remove('open');
       $('detail-sheet').classList.remove('open');
@@ -2438,12 +2496,17 @@
       if (liveBar) {
         if (ls && ls.name && ls.stage) {
           liveBar.classList.remove('hidden');
-          $('mc-live-status').textContent = `진행 중: ${ls.name} (${ls.stage === 'teaser' ? '운 띄움' : '전체 공개'})`;
+          const stageLabel = { teaser: '운 띄움', reveal: '공개', start: '행사 시작 화면', final: '최종 결과' }[ls.stage] || ls.stage;
+          $('mc-live-status').textContent = ls.name === 'ALL' ? `진행 중: ${stageLabel}` : `진행 중: ${ls.name} (${stageLabel})`;
         } else {
           liveBar.classList.add('hidden');
         }
       }
 
+      $('btn-admin-start').classList.toggle('hidden', !!state.eventStarted);
+      $('btn-admin-final').textContent = state.finalShown ? '최종 결과 다시 띄우기' : '최종 공개';
+      const lastRev = ls && ls.stage === 'reveal' ? byName[ls.name] : null;
+      const nextHint = (lastRev && lastRev.pickedManitto && !revSet.has(lastRev.pickedManitto)) ? lastRev.pickedManitto : '';
       $('admin-reveal-list').innerHTML = MEMBERS.map(name => {
         const isRev = revSet.has(name);
         const rec = byName[name];
@@ -2452,8 +2515,8 @@
         return `
           <div class="admin-row" style="gap:6px;">
             <div style="flex:1;min-width:0;">
-              <div class="admin-name">${escapeHtml(name)}</div>
-              <div class="admin-sub">${rec ? `제출 완료 · ${rec.totalScore || 0}점` : '미제출'}</div>
+              <div class="admin-name">${escapeHtml(name)} ${name === nextHint ? '<span class="rank-badge" style="margin-left:4px;color:var(--purple-deep);background:#F2F0FD;">다음 추천</span>' : ''}</div>
+              <div class="admin-sub">${rec ? `제출 완료${state.finalShown && rec.totalScore != null ? ' · ' + rec.totalScore + '점' : ''}` : '미제출'}</div>
             </div>
             <button type="button" class="mc-mini-btn ${isTease ? 'active' : ''}" data-stage="teaser" data-name="${escapeHtml(name)}">운</button>
             <button type="button" class="mc-mini-btn purple ${isLiveRev ? 'active' : ''}" data-stage="reveal" data-name="${escapeHtml(name)}">공개</button>
@@ -2466,10 +2529,11 @@
         mcClear.dataset.bound = '1';
         mcClear.addEventListener('click', async () => {
           const pin = sessionStorage.getItem(ADMIN_PIN_SESSION_KEY);
-          await postAction({ action: 'admin_set_stage', pin, name: '', stage: '' });
-          closeLiveStageOverlay(false);
-          renderAll(); renderAdminLists();
-          showToast('라이브 화면 닫았어요');
+          try {
+            await postAction({ action: 'admin_set_stage', pin, name: '', stage: '' });
+            renderAll();
+            showToast('라이브 화면 닫았어요');
+          } catch (err) { showToast(err.message); }
         });
       }
 
@@ -2479,10 +2543,10 @@
           const name = btn.dataset.name;
           const stage = btn.dataset.stage;
           try {
+            if (!state.eventStarted) return showToast('먼저 「행사 시작」을 눌러 주세요');
             await postAction({ action: 'admin_set_stage', pin, name, stage });
-            if (stage === 'reveal') fireConfetti();
-            showToast(`${name}님 ${stage === 'teaser' ? '운 띄우기 완료!' : '전체 공개 발사!'}`);
-            renderAll(); renderAdminLists();
+            showToast(`${honor(name)} ${stage === 'teaser' ? '운 띄우기 완료!' : '공개! 7초 뒤 모든 화면에서 시작돼요'}`);
+            renderAll();
           } catch (e) {
             showToast(e.message || '처리에 실패했어요');
           }
@@ -2513,10 +2577,10 @@
             if (btn.dataset.act === 'reveal') {
               await postAction({ action: 'admin_toggle_reveal', pin, name, revealed: next });
               if (next) fireConfetti();
-              showToast(`${name}님 ${next ? '공개 완료!' : '숨김 처리'}`);
+              showToast(`${honor(name)} ${next ? '공개 완료!' : '숨김 처리'}`);
             } else {
               await postAction({ action: 'admin_toggle_edit', pin, name, allowed: next });
-              showToast(`${name}님 임시 수정 ${next ? '허용' : '해제'}`);
+              showToast(`${honor(name)} 임시 수정 ${next ? '허용' : '해제'}`);
             }
             renderAll();
           } catch (err) { showToast(err.message); }
@@ -2585,7 +2649,7 @@
         if (box) {
           box.classList.toggle('hidden', !exists);
           const btn = $('btn-go-my-view');
-          if (btn) btn.textContent = isBeforeOpenTime() ? '대기 화면 보기' : '결과 보드 보기';
+          if (btn) btn.textContent = isEventLive() ? '결과 보드 보기' : '대기 화면 보기';
         }
       }
       $('f-name').addEventListener('change', checkAlreadySubmittedName);
@@ -2594,6 +2658,7 @@
         if (!picked) return;
         localStorage.setItem(LOCAL_USER_KEY, picked);
         isEditingMode = false;
+        forceSurvey = false;
         renderAll();
       });
 
@@ -2658,7 +2723,12 @@
             gaveLetter: formOX.gaveLetter
           });
           localStorage.setItem(LOCAL_USER_KEY, name);
+          localStorage.setItem(MYREC_KEY, JSON.stringify({
+            name, pickedManitto: $('f-picked').value, guessMyManitto: $('f-guess').value,
+            targetDrink: $('f-target-drink').value.trim(), targetFood: $('f-target-food').value.trim(), acrostic: JSON.stringify(acrostic)
+          }));
           isEditingMode = false;
+          forceSurvey = false;
           fireConfetti();
           showSuccessCheck('제출 완료!');
           setTimeout(() => { renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 750);
@@ -2669,14 +2739,21 @@
         }
       });
 
-      $('btn-temp-edit').addEventListener('click', () => {
+      async function startTempEdit() {
         const myRec = getMyResponse();
         if (!myRec) return;
+        let record = myRec;
+        try {
+          const res = await postAction({ action: 'my_record', name: myRec.name });
+          if (res.record) record = res.record;
+        } catch (err) { return showToast(err.message); }
         isEditingMode = true;
-        fillSurveyFromRecord(myRec);
+        fillSurveyFromRecord(record);
+        setSurveyStep(0);
         renderAll();
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
+      }
+      $('btn-temp-edit').addEventListener('click', startTempEdit);
 
       $('btn-refresh').addEventListener('click', async () => {
         const b = $('btn-refresh');
@@ -2686,14 +2763,6 @@
         showToast('최신 상태로 새로고침했어요');
       });
 
-      $('btn-demo-reveal').addEventListener('click', async () => {
-        const me = getCurrentUser();
-        if (!me) return showToast('먼저 설문을 제출해 주세요');
-        await postAction({ action: 'admin_toggle_reveal', pin: '1218', name: me, revealed: true });
-        fireConfetti();
-        showToast(`${me}님 테스트 공개 완료!`);
-        renderAll();
-      });
 
       $('btn-open-drawer').addEventListener('click', openDrawer);
       $('btn-close-drawer').addEventListener('click', closeOverlays);
@@ -2711,15 +2780,8 @@
         $('edit-req-sheet').classList.add('open');
         setTimeout(() => $('edit-req-reason')?.focus(), 200);
       });
-      $('btn-waiting-temp-edit').addEventListener('click', () => {
-        const myRec = getMyResponse();
-        if (!myRec) return;
-        isEditingMode = true;
-        fillSurveyFromRecord(myRec);
-        setSurveyStep(0);
-        renderAll();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
+      $('btn-waiting-temp-edit').addEventListener('click', startTempEdit);
+      $('btn-spectator-pick').addEventListener('click', () => { forceSurvey = true; renderAll(); window.scrollTo({ top: 0 }); });
 
       $('btn-send-edit-req').addEventListener('click', async () => {
         const me = getCurrentUser();
@@ -2766,7 +2828,7 @@
           sessionStorage.setItem(ADMIN_PIN_SESSION_KEY, pin);
           $('admin-lock-screen').classList.add('hidden');
           $('admin-panel').classList.remove('hidden');
-          renderAdminLists();
+          fetchState(false, true);
         } catch (err) { showToast(err.message); }
       });
 
@@ -2781,38 +2843,75 @@
       });
 
       $('btn-reveal-all').addEventListener('click', async () => {
-        await postAction({ action: 'admin_reveal_all', pin: sessionStorage.getItem(ADMIN_PIN_SESSION_KEY), revealed: true });
-        fireConfetti(); renderAll(); showToast('11명 전체 공개 완료!');
+        if (!confirm('11명 전체를 한 번에 공개할까요? 라이브 연출 없이 모두 열려요.')) return;
+        try {
+          await postAction({ action: 'admin_reveal_all', pin: sessionStorage.getItem(ADMIN_PIN_SESSION_KEY), revealed: true });
+          renderAll(); showToast('11명 전체 공개 완료!');
+        } catch (err) { showToast(err.message); }
       });
       $('btn-hide-all').addEventListener('click', async () => {
-        await postAction({ action: 'admin_reveal_all', pin: sessionStorage.getItem(ADMIN_PIN_SESSION_KEY), revealed: false });
-        renderAll(); showToast('전체 숨김 처리했어요');
+        if (!confirm('11명 전체를 숨길까요? 칭찬쪽지·보너스 점수가 0으로 돌아가요.')) return;
+        try {
+          await postAction({ action: 'admin_reveal_all', pin: sessionStorage.getItem(ADMIN_PIN_SESSION_KEY), revealed: false });
+          renderAll(); showToast('전체 숨김 처리했어요');
+        } catch (err) { showToast(err.message); }
+      });
+      $('btn-admin-start').addEventListener('click', startEvent);
+      $('btn-admin-final').addEventListener('click', async () => {
+        if (!confirm('최종 결과를 모든 참가자 화면에 공개할까요? 점수판도 열려요.')) return;
+        try {
+          await postAction({ action: 'admin_set_stage', pin: sessionStorage.getItem(ADMIN_PIN_SESSION_KEY), stage: 'final' });
+          closeOverlays(); renderAll();
+        } catch (err) { showToast(err.message); }
+      });
+      $('btn-admin-reset').addEventListener('click', async () => {
+        if (!confirm('리허설용 초기화예요. 공개·라이브·행사 시작·최종 공개를 모두 처음으로 되돌릴까요? (응답은 그대로)')) return;
+        try {
+          await postAction({ action: 'admin_reset_live', pin: sessionStorage.getItem(ADMIN_PIN_SESSION_KEY) });
+          sessionStorage.removeItem('arskin_stage_seen'); lastStageSeqHandled = 0;
+          renderAll(); showToast('처음 상태로 되돌렸어요');
+        } catch (err) { showToast(err.message); }
       });
     }
 
-    /* ===== LIVE STAGE CONTROLLER & RED-PEN OVERLAY ===== */
-    let lastStageSeqHandled = 0;
+    /* ===== LIVE BOTTOM SHEET & RED-PEN GRADING ===== */
+    let lastStageSeqHandled = Number(sessionStorage.getItem('arskin_stage_seen') || 0);
     let stageTimers = [];
     let activeStageKey = '';
+    let activeStageSeq = 0;
 
     function clearStageTimers() {
       stageTimers.forEach(t => clearTimeout(t));
       stageTimers = [];
     }
 
-    function normTextClient(s) {
-      return String(s || '').toLowerCase().replace(/[\s,·/()\-]+/g, '');
+    // 라이브 중이면(진행 단계가 있거나, MC가 시작 전 준비 화면을 보는 중) 시트를 완전히 닫지 않고 접어요
+    function isLiveActive() {
+      return !!(state.liveStage && state.liveStage.stage) || (isAdminUnlocked() && !isEventLive());
     }
 
-    function isAnswerMatchClient(guessRaw, ownerRaw) {
-      const gNorm = normTextClient(guessRaw);
-      if (!gNorm) return false;
-      const oFull = normTextClient(ownerRaw);
-      if (!oFull) return true;
-      if (gNorm === oFull) return true;
-      const gTokens = String(guessRaw || '').split(/[,/]/).map(normTextClient).filter(Boolean);
-      const oTokens = String(ownerRaw || '').split(/[,/]/).map(normTextClient).filter(Boolean);
-      return gTokens.some(gt => oTokens.some(ot => gt === ot));
+    function setLiveMode(mode) { // 'open' | 'mini' | 'closed'
+      const ov = $('live-stage-overlay');
+      if (!ov) return;
+      ov.dataset.mode = mode;
+      document.body.classList.toggle('live-mini', mode === 'mini');
+      document.documentElement.style.overflow = mode === 'open' ? 'hidden' : '';
+    }
+
+    function closeLiveStageOverlay(remember = true) {
+      if (remember && activeStageSeq) {
+        lastStageSeqHandled = activeStageSeq;
+        sessionStorage.setItem('arskin_stage_seen', String(activeStageSeq));
+      }
+      if (isLiveActive()) { setLiveMode('mini'); return; }
+      clearStageTimers(); activeStageKey = ''; activeStageSeq = 0; setLiveMode('closed');
+    }
+
+    function setLiveLabel(t) { $('live-handle-label').textContent = t; }
+
+    function bindStageClose() {
+      const b = $('btn-stage-close');
+      if (b) b.addEventListener('click', () => closeLiveStageOverlay(true));
     }
 
     function makeRedPenSvg(isOk) {
@@ -2828,190 +2927,281 @@
       </svg>`;
     }
 
-    function closeLiveStageOverlay(remember = true) {
-      clearStageTimers();
-      const ov = $('live-stage-overlay');
-      if (!ov) return;
-      ov.classList.remove('open');
-      if (remember && state.liveStage && state.liveStage.seq) {
-        lastStageSeqHandled = state.liveStage.seq;
-      }
-      activeStageKey = '';
+    async function startEvent() {
+      if (!confirm('마니또 공개 행사를 시작할까요? 모든 참가자 화면이 라이브로 바뀌어요.')) return;
+      try {
+        await postAction({ action: 'admin_set_stage', pin: sessionStorage.getItem(ADMIN_PIN_SESSION_KEY), stage: 'start' });
+        closeOverlays();
+        renderAll();
+        showToast('행사를 시작했어요!');
+      } catch (err) { showToast(err.message); }
     }
 
-    function renderLiveStageIfNeeded() {
-      const ov = $('live-stage-overlay');
-      if (!ov) return;
-      const ls = state.liveStage;
-      if (!ls || !ls.name || !ls.stage) {
-        if (ov.classList.contains('open')) closeLiveStageOverlay(false);
-        return;
-      }
-      if (ls.seq && ls.seq === lastStageSeqHandled) return;
-      const key = `${ls.seq || 0}_${ls.stage}_${ls.name}`;
-      if (key === activeStageKey && ov.classList.contains('open')) return;
-      activeStageKey = key;
-      clearStageTimers();
+    function mcStartPanelHtml() {
+      const n = (state.responses || []).length;
+      return `
+        <div class="live-panel">
+          <div class="stage-eyebrow" style="color:#C4B5FD;">MC 전용 · 참가자에게는 안 보여요</div>
+          <h2>LIVE 준비</h2>
+          <p>누르면 모든 참가자 화면이 동시에<br/>라이브 화면으로 바뀌어요.</p>
+          <div class="live-stat"><span class="live-dot"></span>설문 제출 ${n} / ${MEMBERS.length}명</div>
+          <button type="button" class="btn-primary live-big-btn" id="btn-live-start">행사 시작</button>
+          <button type="button" class="btn-ghost live-sub-btn" id="btn-stage-close">접어 두기</button>
+        </div>`;
+    }
 
-      const me = getCurrentUser();
-      const isPresenter = me && me === ls.name;
-      const isAdmin = !!sessionStorage.getItem(ADMIN_PIN_SESSION_KEY);
-      const revIdx = Math.max(1, (state.revealed || []).indexOf(ls.name) + 1);
-      const totalRev = (state.revealed || []).length || 1;
-      const eyebrowTxt = ls.stage === 'teaser'
-        ? `REVEAL · ${escapeHtml(ls.name)} 님 차례`
-        : `REVEAL · ${revIdx} / ${Math.max(revIdx, totalRev)}`;
+    function startCardHtml() {
+      return `
+        <div class="live-panel">
+          <div class="stage-eyebrow" style="color:#C4B5FD;">ARSKIN MANITTO 2026 · LIVE</div>
+          <h2>마니또 공개를<br/>시작합니다</h2>
+          <p>MC가 한 명씩 불러요.<br/>차례가 오면 이 화면이 저절로 올라와요.</p>
+          <button type="button" class="btn-ghost live-sub-btn" id="btn-stage-close" style="margin-top:28px;">접어 두기</button>
+        </div>`;
+    }
 
-      // Teaser mode for everyone EXCEPT the presenter & unlocked admin
-      if (ls.stage === 'teaser' && !isPresenter && !isAdmin) {
-        ov.innerHTML = `
-          <div class="stage-teaser">
-            <div class="stage-eyebrow" style="color:#C4B5FD;">${eyebrowTxt}</div>
-            <div style="font-size:22px;font-weight:700;color:#D4D4D8;margin-top:8px;">${escapeHtml(ls.name)} 님의</div>
-            <div style="font-size:36px;font-weight:900;letter-spacing:-.03em;margin-top:4px;">마니또는...?</div>
-            <div class="teaser-ring">?</div>
-            <div style="font-size:14px;color:#A1A1AA;line-height:1.55;">지금 앞에서 발표 중이에요!<br/>공개가 끝나면 모두에게 열려요</div>
-            <button type="button" class="btn-ghost" id="btn-stage-close" style="margin-top:26px;height:42px;width:140px;color:#E4E4E7;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.06);">잠깐 닫기</button>
-          </div>`;
-        ov.classList.add('open');
-        $('btn-stage-close').addEventListener('click', () => closeLiveStageOverlay(true));
-        return;
-      }
+    function teaserHtml(name) {
+      return `
+        <div class="stage-teaser">
+          <div class="stage-eyebrow" style="color:#C4B5FD;">REVEAL · ${escapeHtml(honor(name))} 차례</div>
+          <div style="font-size:22px;font-weight:700;color:#D4D4D8;margin-top:8px;">${escapeHtml(honor(name))}의</div>
+          <div style="font-size:36px;font-weight:900;letter-spacing:-.03em;margin-top:4px;">마니또는...?</div>
+          <div class="teaser-ring">?</div>
+          <div style="font-size:14px;color:#A1A1AA;line-height:1.55;">지금 앞에서 발표 중이에요!<br/>MC가 공개하면 모두에게 동시에 열려요</div>
+          <button type="button" class="btn-ghost" id="btn-stage-close" style="margin-top:26px;height:42px;width:140px;color:#E4E4E7;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.06);">접어 두기</button>
+        </div>`;
+    }
 
+    function revealCardHtml(ls, rec, tagLabel) {
+      const targetName = rec.pickedManitto || '';
       const byName = {};
       (state.responses || []).forEach(r => { byName[r.name] = r; });
-      const presenterRec = byName[ls.name] || {};
-      const targetName = presenterRec.pickedManitto || '';
-      const targetRec = (targetName && byName[targetName]) ? byName[targetName] : {};
-
-      const foodOk = !!(presenterRec.targetFood && (!targetRec.favFood || isAnswerMatchClient(presenterRec.targetFood, targetRec.favFood)));
-      const drinkOk = !!(presenterRec.targetDrink && (!targetRec.favDrink || isAnswerMatchClient(presenterRec.targetDrink, targetRec.favDrink)));
-      const guessOk = !!(targetName && presenterRec.guessMyManitto && normTextClient(presenterRec.guessMyManitto) === normTextClient(targetName));
-      const actualMyManitto = (state.responses || []).find(r => r.pickedManitto === ls.name);
-      const trueMyManittoName = actualMyManitto ? actualMyManitto.name : (targetName || '미확인');
-      const guessTrueOk = !!(presenterRec.guessMyManitto && normTextClient(presenterRec.guessMyManitto) === normTextClient(trueMyManittoName));
-
-      const totalScore = Number(presenterRec.totalScore || 0);
-      const rewardTxt = getRewardLabel(totalScore) ? `시술금액권 ${getRewardLabel(totalScore)}` : '아직 구간 전';
-
-      const buildCardHtml = (tagLabel) => `
+      const t = byName[targetName] || {};
+      const ansFood = rec.targetFavFood != null ? rec.targetFavFood : t.favFood;
+      const ansDrink = rec.targetFavDrink != null ? rec.targetFavDrink : t.favDrink;
+      const foodOk = !!rec.foodOk, drinkOk = !!rec.drinkOk;
+      const santa = rec.trueSanta || '';
+      const guessOk = !!(santa && rec.guessMyManitto === santa);
+      const revIdx = Math.max(1, (state.revealed || []).indexOf(ls.name) + 1);
+      const eyebrow = `REVEAL · ${revIdx} / ${MEMBERS.length}${tagLabel ? ' · ' + tagLabel : ''}`;
+      const total = Number(rec.totalScore || 0);
+      const reward = getRewardLabel(total);
+      const row = (id, ok, title, ans, guess, pts) => `
+          <div class="grade-row" id="${id}">
+            ${makeRedPenSvg(ok)}
+            <div class="grade-left">
+              <div class="grade-title">${title}</div>
+              <div class="grade-ans">정답 : ${escapeHtml(ans || '미입력')}</div>
+              <div class="grade-guess ${ok ? '' : 'miss'}">→ 답변 : ${escapeHtml(guess || '미입력')}</div>
+            </div>
+            <div class="grade-right">
+              <div class="grade-pts ${ok ? 'hit' : ''}">${ok ? '+' + pts : '+0'}</div>
+              <div class="grade-unit">점</div>
+            </div>
+          </div>`;
+      return `
         <div class="stage-card">
-          <div class="stage-eyebrow">${eyebrowTxt}${tagLabel ? ' · ' + tagLabel : ''}</div>
-          <div class="stage-sub">${escapeHtml(ls.name)} 님의 마니또는</div>
-          <div class="stage-name">${escapeHtml(targetName || '미입력')} 님</div>
+          <div class="stage-eyebrow">${eyebrow}</div>
+          <div class="stage-sub">${escapeHtml(honor(ls.name))}의 마니또는</div>
+          <div class="stage-name">${escapeHtml(targetName ? honor(targetName) : '미입력')}</div>
           <div class="stage-photo-box" id="stage-photo-box">
-            ${presenterRec.photoUrl
-              ? `<img src="${escapeHtml(presenterRec.photoUrl)}" alt="손하트 파파라치 사진" />`
+            ${rec.photoUrl
+              ? `<img src="${escapeHtml(rec.photoUrl)}" alt="손하트 파파라치 사진" />`
               : `<div class="stage-photo-empty">첨부된 파파라치 사진이 없어요</div>`}
           </div>
           <div class="stage-grade-head">
             <span>채점 결과</span>
             <span style="font-size:11px;font-weight:600;color:#A1A1AA;">빨간펜 채점</span>
           </div>
-          <div class="grade-row" id="gr-0">
-            ${makeRedPenSvg(foodOk)}
-            <div class="grade-left">
-              <div class="grade-title">선호 음식</div>
-              <div class="grade-ans">정답 : ${escapeHtml(targetRec.favFood || '미입력')}</div>
-              <div class="grade-guess ${foodOk ? '' : 'miss'}">→ 답변 : ${escapeHtml(presenterRec.targetFood || '미입력')}</div>
-            </div>
-            <div class="grade-right">
-              <div class="grade-pts ${foodOk ? 'hit' : ''}">${foodOk ? '+2.5' : '+0'}</div>
-              <div class="grade-unit">점</div>
-            </div>
-          </div>
-          <div class="grade-row" id="gr-1">
-            ${makeRedPenSvg(drinkOk)}
-            <div class="grade-left">
-              <div class="grade-title">선호 스타벅스 음료</div>
-              <div class="grade-ans">정답 : ${escapeHtml(targetRec.favDrink || '미입력')}</div>
-              <div class="grade-guess ${drinkOk ? '' : 'miss'}">→ 답변 : ${escapeHtml(presenterRec.targetDrink || '미입력')}</div>
-            </div>
-            <div class="grade-right">
-              <div class="grade-pts ${drinkOk ? 'hit' : ''}">${drinkOk ? '+2.5' : '+0'}</div>
-              <div class="grade-unit">점</div>
-            </div>
-          </div>
-          <div class="grade-row" id="gr-2">
-            ${makeRedPenSvg(guessTrueOk)}
-            <div class="grade-left">
-              <div class="grade-title">예상 마니또 (나를 챙긴 사람)</div>
-              <div class="grade-ans">정답 : ${escapeHtml(trueMyManittoName)}</div>
-              <div class="grade-guess ${guessTrueOk ? '' : 'miss'}">→ 답변 : ${escapeHtml(presenterRec.guessMyManitto || '미입력')}</div>
-            </div>
-            <div class="grade-right">
-              <div class="grade-pts ${guessTrueOk ? 'hit' : ''}">${guessTrueOk ? '+30' : '+0'}</div>
-              <div class="grade-unit">점</div>
-            </div>
-          </div>
+          ${row('gr-0', foodOk, '선호 음식', ansFood, rec.targetFood, '2.5')}
+          ${row('gr-1', drinkOk, '선호 스타벅스 음료', ansDrink, rec.targetDrink, '2.5')}
+          ${row('gr-2', guessOk, '예상 마니또 (나를 챙긴 사람)', santa || '미확인', rec.guessMyManitto, '30')}
           <div class="stage-total-box" id="stage-total-box">
+            ${state.finalShown ? `
             <div>
               <div class="stage-total-label">현재 총점</div>
-              <div class="stage-total-num">${totalScore}점</div>
+              <div class="stage-total-num">${total}점</div>
             </div>
             <div>
               <div class="stage-reward-label">해당 리워드</div>
-              <div class="stage-reward-val">${escapeHtml(rewardTxt)}</div>
-            </div>
+              <div class="stage-reward-val">${escapeHtml(reward ? '시술금액권 ' + reward : '아직 구간 전')}</div>
+            </div>` : `<div class="stage-total-label" style="font-size:13px;">총점과 리워드는 마지막 시상에서 공개해요</div>`}
           </div>
-          <button type="button" class="btn-primary" id="btn-stage-close" style="height:48px;font-size:15px;">확인 완료 · 보드로 돌아가기</button>
+          <button type="button" class="btn-primary" id="btn-stage-close" style="height:48px;font-size:15px;">접어 두기</button>
         </div>`;
-
-      const runRevealCard = (tagLabel) => {
-        ov.innerHTML = buildCardHtml(tagLabel);
-        ov.classList.add('open');
-        $('btn-stage-close').addEventListener('click', () => closeLiveStageOverlay(true));
-        fireConfetti();
-        stageTimers.push(setTimeout(() => {
-          const pb = $('stage-photo-box');
-          if (pb) pb.classList.add('unblur');
-        }, 120));
-        // 1.2초 간격으로 문제 + 빨간펜 채점 순차 노출
-        [0, 1, 2].forEach((idx) => {
-          const showAt = 850 + idx * 1200;
-          stageTimers.push(setTimeout(() => {
-            const row = $(`gr-${idx}`);
-            if (row) row.classList.add('show');
-          }, showAt));
-          stageTimers.push(setTimeout(() => {
-            const row = $(`gr-${idx}`);
-            if (row) row.classList.add('graded');
-          }, showAt + 280));
-        });
-        stageTimers.push(setTimeout(() => {
-          const tb = $('stage-total-box');
-          if (tb) tb.classList.add('show');
-        }, 850 + 3 * 1200 + 250));
-      };
-
-      if (ls.stage === 'teaser') {
-        runRevealCard('발표자 본인 화면');
-      } else {
-        ov.classList.add('open');
-        let n = 3;
-        const showCd = () => {
-          ov.innerHTML = `<div class="stage-countdown">${n}</div>`;
-          if (n > 1) {
-            n -= 1;
-            stageTimers.push(setTimeout(showCd, 520));
-          } else {
-            stageTimers.push(setTimeout(() => runRevealCard(''), 520));
-          }
-        };
-        showCd();
-      }
     }
+
+    function finishRevealInstantly() {
+      [0, 1, 2].forEach(i => { const r = $(`gr-${i}`); if (r) r.classList.add('show', 'graded'); });
+      const tb = $('stage-total-box'); if (tb) tb.classList.add('show');
+      const pb = $('stage-photo-box'); if (pb) pb.classList.add('unblur');
+    }
+
+    function animateReveal() {
+      const img = document.querySelector('#stage-photo-box img');
+      const unblur = () => { const pb = $('stage-photo-box'); if (pb) pb.classList.add('unblur'); };
+      if (img) { if (img.complete) stageTimers.push(setTimeout(unblur, 150)); else img.addEventListener('load', unblur, { once: true }); }
+      fireConfetti();
+      [0, 1, 2].forEach(idx => {
+        const showAt = 850 + idx * 1200;
+        stageTimers.push(setTimeout(() => { const r = $(`gr-${idx}`); if (r) r.classList.add('show'); }, showAt));
+        stageTimers.push(setTimeout(() => { const r = $(`gr-${idx}`); if (r) r.classList.add('graded'); }, showAt + 280));
+      });
+      stageTimers.push(setTimeout(() => {
+        const tb = $('stage-total-box');
+        if (tb) { tb.classList.add('show'); tb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      }, 850 + 3 * 1200 + 250));
+    }
+
+    function renderFinal(body, quiet) {
+      const ranked = (state.responses || []).slice().sort((a, b) => (Number(a.totalScore) || 0) - (Number(b.totalScore) || 0));
+      body.innerHTML = `
+        <div class="stage-card">
+          <div class="stage-eyebrow">FINAL · 최종 결과</div>
+          <div class="stage-sub" style="margin-bottom:12px;">낮은 점수부터 한 명씩 공개해요</div>
+          ${ranked.map((r, i) => `
+            <div class="grade-row" id="fr-${i}">
+              <div class="grade-left">
+                <div class="final-row-name">${escapeHtml(r.name)}</div>
+                <div class="grade-guess">${getRewardLabel(r.totalScore) ? '시술금액권 ' + getRewardLabel(r.totalScore) : '리워드 구간 전'}</div>
+              </div>
+              <div class="grade-right">
+                <div class="grade-pts hit">${Number(r.totalScore || 0)}</div>
+                <div class="grade-unit">점</div>
+              </div>
+            </div>`).join('')}
+          <button type="button" class="btn-primary" id="btn-stage-close" style="height:48px;font-size:15px;margin-top:6px;">접어 두기</button>
+        </div>`;
+      bindStageClose();
+      if (quiet) { ranked.forEach((_, i) => { const r = $(`fr-${i}`); if (r) r.classList.add('show', 'graded'); }); return; }
+      ranked.forEach((_, i) => stageTimers.push(setTimeout(() => {
+        const r = $(`fr-${i}`);
+        if (r) { r.classList.add('show', 'graded'); r.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+      }, 800 + i * 1800)));
+      stageTimers.push(setTimeout(fireConfetti, 800 + ranked.length * 1800));
+    }
+
+    function renderLiveStageIfNeeded() {
+      const ov = $('live-stage-overlay');
+      if (!ov || !state.loaded) return;
+      const ls = state.liveStage;
+      const isAdmin = isAdminUnlocked();
+      const body = $('live-body');
+
+      // 1) MC + 행사 시작 전: 시작 버튼이 있는 준비 화면
+      if (isAdmin && !isEventLive()) {
+        if (activeStageKey !== 'mc-start') {
+          activeStageKey = 'mc-start'; activeStageSeq = 0; clearStageTimers();
+          body.innerHTML = mcStartPanelHtml();
+          $('btn-live-start').addEventListener('click', startEvent);
+          bindStageClose();
+          setLiveLabel('LIVE 준비 · MC 전용');
+          setLiveMode(ov.dataset.mode === 'mini' ? 'mini' : 'open');
+        }
+        return;
+      }
+
+      // 2) 진행 단계 없음: 시트 닫기
+      if (!ls || !ls.name || !ls.stage) {
+        if (ov.dataset.mode !== 'closed') { clearStageTimers(); activeStageKey = ''; activeStageSeq = 0; setLiveMode('closed'); }
+        return;
+      }
+      // 공개 신호는 왔는데 공개 목록이 아직 반영 전이면 다음 폴링에서 그림
+      if (ls.stage === 'reveal' && !(state.revealed || []).includes(ls.name)) return;
+
+      const key = `${ls.seq || 0}_${ls.stage}_${ls.name}`;
+      if (key === activeStageKey) return; // 같은 단계: 열림/접힘 상태 유지
+      activeStageKey = key; activeStageSeq = ls.seq || 0; clearStageTimers();
+
+      const seen = !!ls.seq && ls.seq === lastStageSeqHandled;        // 이미 접어 둔 단계 (새로고침 등)
+      const stale = !!ls.seq && (serverNow() - ls.seq > 60 * 1000);     // 1분 넘은 단계: 연출 생략
+      const quiet = seen || stale;
+      const mode = seen ? 'mini' : 'open';
+
+      if (ls.stage === 'start') {
+        body.innerHTML = startCardHtml(); bindStageClose();
+        setLiveLabel('LIVE · 마니또 공개 중'); setLiveMode(mode);
+        if (!quiet) fireConfetti();
+        return;
+      }
+      if (ls.stage === 'final') {
+        setLiveLabel('LIVE · 최종 결과'); setLiveMode(mode);
+        renderFinal(body, quiet);
+        return;
+      }
+
+      const rec = (state.responses || []).find(r => r.name === ls.name) || {};
+      if (ls.stage === 'teaser') {
+        setLiveLabel(`LIVE · ${honor(ls.name)} 차례`);
+        if (isAdmin && rec.pickedManitto) {
+          body.innerHTML = revealCardHtml(ls, rec, 'MC 미리보기'); bindStageClose(); finishRevealInstantly();
+        } else {
+          body.innerHTML = teaserHtml(ls.name); bindStageClose();
+        }
+        setLiveMode(mode);
+        return;
+      }
+
+      // reveal: MC가 누르고 7초 뒤(서버 시각 기준) 모든 폰에서 동시에 3·2·1
+      setLiveLabel(`LIVE · ${honor(ls.name)} 공개`);
+      if (quiet) {
+        body.innerHTML = revealCardHtml(ls, rec, ''); bindStageClose(); finishRevealInstantly();
+        setLiveMode(mode);
+        return;
+      }
+      if (rec.photoUrl) { const im = new Image(); im.src = rec.photoUrl; }
+      setLiveMode('open');
+      body.innerHTML = `<div class="stage-countdown small">곧 공개돼요</div>`;
+      const wait = Math.max(0, ls.seq + REVEAL_DELAY_MS - serverNow());
+      let n = 3;
+      const tick = () => {
+        if (n > 0) {
+          body.innerHTML = `<div class="stage-countdown" style="margin-top:26vh;">${n}</div>`;
+          n -= 1;
+          stageTimers.push(setTimeout(tick, 700));
+        } else {
+          body.innerHTML = revealCardHtml(ls, rec, ''); bindStageClose();
+          animateReveal();
+        }
+      };
+      stageTimers.push(setTimeout(tick, Math.max(0, wait - 2100)));
+    }
+
+    // 시트 마크업이 이 스크립트보다 아래에 있어서, 문서가 다 읽힌 뒤에 연결한다
+    document.addEventListener('DOMContentLoaded', function bindLiveSheet() {
+      const sheet = $('live-sheet'), handle = $('live-handle'), body = $('live-body');
+      let y0 = 0, dy = 0, dragging = false;
+      sheet.addEventListener('touchstart', (e) => {
+        if ($('live-stage-overlay').dataset.mode !== 'open') return;
+        if (!handle.contains(e.target) && body.scrollTop > 0) return; // 본문을 스크롤하는 중이면 무시
+        y0 = e.touches[0].clientY; dy = 0; dragging = true; sheet.style.transition = 'none';
+      }, { passive: true });
+      sheet.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        dy = Math.max(0, e.touches[0].clientY - y0);
+        sheet.style.transform = `translateY(${dy}px)`;
+      }, { passive: true });
+      sheet.addEventListener('touchend', () => {
+        if (!dragging) return;
+        dragging = false; sheet.style.transition = ''; sheet.style.transform = '';
+        if (dy > 120) closeLiveStageOverlay(true);
+      });
+      handle.addEventListener('click', () => {
+        const mode = $('live-stage-overlay').dataset.mode;
+        if (mode === 'mini') setLiveMode('open');
+        else if (mode === 'open') closeLiveStageOverlay(true);
+      });
+    });
 
     function startAutoSync() {
       let syncing = false;
       const tick = async () => {
         if (syncing || document.visibilityState !== 'visible') return;
-        if (document.querySelector('.drawer.open, .sheet.open')) return;
-        const boardVisible = !$('view-board').classList.contains('hidden');
-        const waitingVisible = !$('view-waiting').classList.contains('hidden');
-        if (!boardVisible && !waitingVisible) return;
+        if (document.querySelector('.drawer.open')) return;
+        const surveyVisible = !$('view-survey').classList.contains('hidden');
+        if (surveyVisible && (isEditingMode || forceSurvey)) return; // 설문 작성·수정 중에는 화면을 바꾸지 않음
         syncing = true;
-        try { await fetchState(false); } catch (_) {}
+        try { await fetchState(false, true); } catch (_) {}
         finally { syncing = false; }
       };
       setInterval(tick, 2500);
@@ -3032,6 +3222,7 @@
 
       window.addEventListener('touchstart', (e) => {
         if (refreshing) return;
+        if ($('live-stage-overlay').dataset.mode === 'open') return;
         if (window.scrollY > 2) return;
         if (document.querySelector('.drawer.open, .sheet.open')) return;
         startY = e.touches[0].clientY;
@@ -3096,6 +3287,11 @@
     fetchState();
     startAutoSync();
   </script>
-  <div class="live-stage-overlay" id="live-stage-overlay" aria-live="polite"></div>
+  <div class="live-stage-overlay" id="live-stage-overlay" data-mode="closed" aria-live="polite">
+    <div class="live-sheet" id="live-sheet">
+      <div class="live-sheet-handle" id="live-handle"><span class="live-dot"></span><span id="live-handle-label">LIVE</span></div>
+      <div class="live-sheet-body" id="live-body"></div>
+    </div>
+  </div>
 </body>
 </html>
