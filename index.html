@@ -628,60 +628,85 @@
     }
     .btn-ghost:active { transform: scale(0.975); background: var(--surface-soft); }
 
-    /* 11 Reveal Circles — KEY COLOR #7867E4 ONLY ON REVEALED */
-    .circles-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px 8px;
-      padding: 4px 0;
+    /* 11-node Enneagram Arrow Graph — KEY COLOR #7867E4 ONLY ON REVEALED */
+    .graph-wrap {
+      width: 100%;
+      max-width: 360px;
+      margin: 2px auto 6px;
+      position: relative;
     }
-    .circle-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      border: none;
-      background: transparent;
-      padding: 2px;
+    .graph-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+    .graph-ring {
+      fill: none;
+      stroke: #EBEBEF;
+      stroke-width: 1.5;
+    }
+    .graph-arrow {
+      fill: none;
+      stroke: var(--purple);
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      opacity: 0.82;
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: drawArrow 0.85s var(--ease-spring) forwards;
+    }
+    @keyframes drawArrow {
+      to { stroke-dashoffset: 0; }
+    }
+    .graph-node {
       cursor: pointer;
-      user-select: none;
-      transition: transform 0.18s var(--ease-spring);
+      transition: transform 0.2s var(--ease-spring);
+      transform-box: fill-box;
+      transform-origin: center;
     }
-    .circle-item:active { transform: scale(0.91); }
-    .circle-avatar {
-      width: 60px;
-      height: 60px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14.5px;
+    .graph-node:active { transform: scale(0.9); }
+    .graph-node circle.locked {
+      fill: #F3F3F5;
+      stroke: #D6D6DD;
+      stroke-width: 1.25;
+      stroke-dasharray: 3 2.5;
+    }
+    .graph-node circle.revealed {
+      fill: var(--purple);
+      filter: drop-shadow(0 4px 10px rgba(120, 103, 228, 0.26));
+    }
+    .graph-node text.locked {
+      fill: #AEAEB7;
+      font-size: 13px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .graph-node text.revealed {
+      fill: #FFFFFF;
+      font-size: 10.5px;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      text-anchor: middle;
+      dominant-baseline: central;
+      letter-spacing: -0.03em;
     }
-    .circle-avatar.locked {
-      background: var(--surface-soft);
-      color: #B4B4BC;
-      border: 1px dashed #D4D4DA;
+    .graph-center-title {
+      fill: var(--text);
       font-size: 18px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: central;
+      font-variant-numeric: tabular-nums;
     }
-    .circle-avatar.revealed {
-      background: var(--purple);
-      color: #FFFFFF;
-      box-shadow: 0 6px 16px rgba(120, 103, 228, 0.24);
-      animation: circlePop 0.5s var(--ease-spring);
-    }
-    @keyframes circlePop {
-      0% { transform: scale(0.5) rotate(-10deg); opacity: 0.2; }
-      70% { transform: scale(1.09) rotate(2deg); opacity: 1; }
-      100% { transform: scale(1) rotate(0); }
-    }
-    .circle-caption {
-      font-size: 11.5px;
+    .graph-center-sub {
+      fill: var(--text-muted);
+      font-size: 9.5px;
       font-weight: 600;
-      color: var(--text-muted);
+      text-anchor: middle;
+      dominant-baseline: central;
+      letter-spacing: 0.06em;
     }
-    .circle-caption.revealed { color: var(--text); }
 
     /* #112 Skeleton Loader */
     .skel {
@@ -1232,11 +1257,11 @@
     <main id="view-board" class="view hidden">
       <section class="section stagger d1">
         <div class="section-head">
-          <h2 class="section-title">매칭 공개</h2>
+          <h2 class="section-title">매칭 관계도</h2>
           <span class="section-meta" id="reveal-count">0 / 11</span>
         </div>
-        <div id="circles-grid" class="circles-grid"></div>
-        <p class="helper" style="margin-top:10px;text-align:center;">공개된 원형을 누르면 상세 카드를 볼 수 있습니다.</p>
+        <div class="graph-wrap" id="circles-grid"></div>
+        <p class="helper" style="margin-top:8px;text-align:center;">공개될 때마다 화살표가 연결됩니다. 원형을 눌러 상세 카드를 확인하세요.</p>
       </section>
 
       <section class="section stagger d2" id="bonus-section">
@@ -1728,17 +1753,69 @@
 
     function renderCircles() {
       const revSet = new Set(state.revealed || []);
-      $('reveal-count').textContent = `${revSet.size} / ${MEMBERS.length} 공개`;
-      $('circles-grid').innerHTML = MEMBERS.map(name => {
-        const isRev = revSet.has(name);
-        return isRev
-          ? `<button type="button" class="circle-item" data-person="${escapeHtml(name)}"><div class="circle-avatar revealed">${escapeHtml(name)}</div><span class="circle-caption revealed">공개됨</span></button>`
-          : `<button type="button" class="circle-item" data-locked="1"><div class="circle-avatar locked">?</div><span class="circle-caption">대기중</span></button>`;
+      $('reveal-count').textContent = `${revSet.size} / ${MEMBERS.length}`;
+
+      const W = 340, H = 340, cx = 170, cy = 170, R = 128, nodeR = 23;
+      const pos = {};
+      MEMBERS.forEach((name, idx) => {
+        const ang = (-Math.PI / 2) + (idx * 2 * Math.PI / MEMBERS.length);
+        pos[name] = { x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang) };
+      });
+
+      const byName = {};
+      (state.responses || []).forEach(r => { byName[r.name] = r; });
+
+      // Directional arrows for every revealed member who selected pickedManitto
+      const arrowsSvg = MEMBERS.filter(name => revSet.has(name)).map((name, i) => {
+        const rec = byName[name];
+        const target = rec && rec.pickedManitto;
+        if (!target || !pos[target] || target === name) return '';
+        const p1 = pos[name];
+        const p2 = pos[target];
+        const dx = p2.x - p1.x, dy = p2.y - p1.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist, uy = dy / dist;
+        const sx = p1.x + ux * (nodeR + 2);
+        const sy = p1.y + uy * (nodeR + 2);
+        const ex = p2.x - ux * (nodeR + 5);
+        const ey = p2.y - uy * (nodeR + 5);
+        // Subtle inward curve so overlapping arrows feel graceful
+        const mx = (sx + ex) / 2;
+        const my = (sy + ey) / 2;
+        const qx = mx + (cx - mx) * 0.16;
+        const qy = my + (cy - my) * 0.16;
+        return `<path class="graph-arrow" style="animation-delay:${Math.min(i * 0.05, 0.35)}s" d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" marker-end="url(#m-arrow)" />`;
       }).join('');
-      $('circles-grid').querySelectorAll('.circle-item').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (btn.dataset.locked) return showToast('발표 후 공개되면 열 수 있어요');
-          openDetailSheet(btn.dataset.person);
+
+      const nodesSvg = MEMBERS.map(name => {
+        const { x, y } = pos[name];
+        const isRev = revSet.has(name);
+        const label = isRev ? name : '?';
+        return `
+          <g class="graph-node" transform="translate(${x.toFixed(1)}, ${y.toFixed(1)})" data-person="${escapeHtml(name)}" data-locked="${isRev ? '' : '1'}">
+            <circle r="${nodeR}" class="${isRev ? 'revealed' : 'locked'}" />
+            <text class="${isRev ? 'revealed' : 'locked'}">${escapeHtml(label)}</text>
+          </g>`;
+      }).join('');
+
+      $('circles-grid').innerHTML = `
+        <svg class="graph-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="11명 마니또 매칭 관계도">
+          <defs>
+            <marker id="m-arrow" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#7867E4" />
+            </marker>
+          </defs>
+          <circle cx="${cx}" cy="${cy}" r="${R}" class="graph-ring" />
+          ${arrowsSvg}
+          <text x="${cx}" y="${cy - 8}" class="graph-center-title">${revSet.size} / ${MEMBERS.length}</text>
+          <text x="${cx}" y="${cy + 12}" class="graph-center-sub">REVEALED</text>
+          ${nodesSvg}
+        </svg>`;
+
+      $('circles-grid').querySelectorAll('.graph-node').forEach(g => {
+        g.addEventListener('click', () => {
+          if (g.dataset.locked) return showToast('발표 후 공개되면 확인할 수 있습니다');
+          openDetailSheet(g.dataset.person);
         });
       });
     }
