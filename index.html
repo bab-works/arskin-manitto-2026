@@ -67,6 +67,93 @@
       overflow-x: clip;
     }
 
+    /* Waiting Lock Screen (opens at 2026-12-23 20:00 KST) */
+    .waiting-wrap {
+      padding: 20px 6px 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .waiting-img-box {
+      width: min(82vw, 310px);
+      aspect-ratio: 1 / 1;
+      border-radius: 28px;
+      overflow: hidden;
+      background: #F4F4F6;
+      box-shadow: 0 22px 48px rgba(24, 24, 27, 0.08), 0 4px 12px rgba(120, 103, 228, 0.08);
+      margin: 6px auto 26px;
+      animation: waitingFloat 4.2s ease-in-out infinite;
+    }
+    .waiting-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    @keyframes waitingFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    .waiting-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #F2F0FD;
+      color: var(--purple-deep);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .waiting-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .waiting-sub {
+      margin: 0 0 22px;
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+    .countdown-grid {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 20px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: 0 6px 20px rgba(24, 24, 27, 0.04);
+      margin-bottom: 24px;
+      font-variant-numeric: tabular-nums;
+    }
+    .cd-box { min-width: 48px; }
+    .cd-num {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .cd-lbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .cd-sep {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--line-strong);
+      margin-top: -12px;
+    }
+
     /* #05 Sticky Glass Header */
     .ptr-indicator {
       height: 0;
@@ -1126,6 +1213,32 @@
       <button type="button" id="btn-demo-reveal" class="icon-btn" style="height:28px;font-size:11px;padding:0 10px;">테스트 공개</button>
     </div>
 
+    <!-- WAITING VIEW (until 2026-12-23 20:00 KST) -->
+    <main id="view-waiting" class="view hidden">
+      <div class="waiting-wrap">
+        <div class="waiting-img-box">
+          <img src="waiting-3d.jpg" alt="비밀 봉투" />
+        </div>
+        <div class="waiting-pill">제출 완료 · 응답 잠금</div>
+        <h1 class="waiting-title">이 페이지는 20시에 오픈합니다!</h1>
+        <p class="waiting-sub">12월 23일(수) 오후 8시 · 아르스킨 연말 회식<br />공개 전까지는 아무도 결과를 볼 수 없어요.</p>
+        <div class="countdown-grid" aria-live="polite">
+          <div class="cd-box"><div class="cd-num" id="cd-h">00</div><div class="cd-lbl">시간</div></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-box"><div class="cd-num" id="cd-m">00</div><div class="cd-lbl">분</div></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-box"><div class="cd-num" id="cd-s">00</div><div class="cd-lbl">초</div></div>
+        </div>
+        <div style="width:100%;max-width:300px;">
+          <div id="waiting-temp-edit" class="hidden" style="margin-bottom:10px;">
+            <button type="button" class="btn-primary" id="btn-waiting-temp-edit" style="height:48px;">응답 수정하기</button>
+          </div>
+          <button type="button" class="btn-ghost" id="btn-waiting-request-edit" style="color:var(--text-sub);border-color:var(--line);background:transparent;">수정 요청</button>
+          <p class="helper" id="waiting-request-status" style="text-align:center;margin-top:6px;"></p>
+        </div>
+      </div>
+    </main>
+
     <!-- SURVEY VIEW -->
     <main id="view-survey" class="view">
       <div class="hero stagger d1">
@@ -1441,6 +1554,42 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyDZ-wl7Ybdz5LvLPJc1sWEOoB5QYn6OlM3zyMVW_Xi1y8vXYDcjEu9crQKw5MGV1V8/exec";
+    const OPEN_AT_MS = new Date('2026-12-23T20:00:00+09:00').getTime();
+    let countdownTimer = null;
+    let wasWaitingBeforeOpen = false;
+
+    function isBeforeOpenTime() {
+      return Date.now() < OPEN_AT_MS;
+    }
+
+    function updateCountdownUI() {
+      const diff = OPEN_AT_MS - Date.now();
+      if (diff <= 0) {
+        if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+        if (wasWaitingBeforeOpen) {
+          wasWaitingBeforeOpen = false;
+          fireConfetti();
+          renderAll();
+          showToast('20시 오픈! 결과를 확인해 보세요 🎉');
+        }
+        return;
+      }
+      const totalSec = Math.floor(diff / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const hh = $('cd-h'), mm = $('cd-m'), ss = $('cd-s');
+      if (hh) hh.textContent = String(h).padStart(2, '0');
+      if (mm) mm.textContent = String(m).padStart(2, '0');
+      if (ss) ss.textContent = String(s).padStart(2, '0');
+    }
+
+    function ensureCountdownTimer() {
+      updateCountdownUI();
+      if (isBeforeOpenTime() && !countdownTimer) {
+        countdownTimer = setInterval(updateCountdownUI, 1000);
+      }
+    }
 
     const MEMBERS = [
       '홍현석', '박선희', '전성환', '양욱정', '차가영',
@@ -1827,12 +1976,27 @@
       const myRec = getMyResponse();
       if (myRec && !isEditingMode) {
         $('view-survey').classList.add('hidden');
-        $('view-board').classList.remove('hidden');
-        renderCircles();
-        renderBonusSection(myRec);
-        renderScoreboard();
-        renderMySummary(myRec);
+        if (isBeforeOpenTime()) {
+          wasWaitingBeforeOpen = true;
+          $('view-board').classList.add('hidden');
+          $('view-waiting').classList.remove('hidden');
+          const canEdit = (state.tempEditUsers || []).includes(myRec.name);
+          const pendingReq = (state.editRequests || []).find(x => x.name === myRec.name);
+          $('waiting-temp-edit').classList.toggle('hidden', !canEdit);
+          $('btn-waiting-request-edit').classList.toggle('hidden', canEdit);
+          $('btn-waiting-request-edit').textContent = pendingReq ? '수정 요청 완료 (재요청)' : '수정 요청';
+          $('waiting-request-status').textContent = canEdit ? '' : (pendingReq ? `요청 전달됨${pendingReq.reason ? ' · ' + pendingReq.reason : ''}` : '');
+          ensureCountdownTimer();
+        } else {
+          $('view-waiting').classList.add('hidden');
+          $('view-board').classList.remove('hidden');
+          renderCircles();
+          renderBonusSection(myRec);
+          renderScoreboard();
+          renderMySummary(myRec);
+        }
       } else {
+        $('view-waiting').classList.add('hidden');
         $('view-survey').classList.remove('hidden');
         $('view-board').classList.add('hidden');
       }
@@ -2296,6 +2460,20 @@
         $('edit-req-sheet').classList.add('open');
         setTimeout(() => $('edit-req-reason')?.focus(), 200);
       });
+      $('btn-waiting-request-edit').addEventListener('click', () => {
+        $('backdrop').classList.add('open');
+        $('edit-req-sheet').classList.add('open');
+        setTimeout(() => $('edit-req-reason')?.focus(), 200);
+      });
+      $('btn-waiting-temp-edit').addEventListener('click', () => {
+        const myRec = getMyResponse();
+        if (!myRec) return;
+        isEditingMode = true;
+        fillSurveyFromRecord(myRec);
+        setSurveyStep(0);
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
 
       $('btn-send-edit-req').addEventListener('click', async () => {
         const me = getCurrentUser();
@@ -2371,7 +2549,9 @@
       const tick = async () => {
         if (syncing || document.visibilityState !== 'visible') return;
         if (document.querySelector('.drawer.open, .sheet.open')) return;
-        if ($('view-board').classList.contains('hidden')) return;
+        const boardVisible = !$('view-board').classList.contains('hidden');
+        const waitingVisible = !$('view-waiting').classList.contains('hidden');
+        if (!boardVisible && !waitingVisible) return;
         syncing = true;
         try { await fetchState(false); } catch (_) {}
         finally { syncing = false; }
