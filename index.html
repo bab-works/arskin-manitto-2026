@@ -1140,8 +1140,7 @@
               <div class="label-row">
                 <label class="label" for="f-name"><span class="label-num">01</span>이름</label>
               </div>
-              <input type="text" id="f-name" list="member-datalist" placeholder="성함 입력 (예: 홍현석)" autocomplete="off" required />
-              <datalist id="member-datalist"></datalist>
+              <select id="f-name" required></select>
             </div>
 
             <div class="field">
@@ -1709,8 +1708,8 @@
     }
 
     function populateSelects() {
-      $('member-datalist').innerHTML = MEMBERS.map(m => `<option value="${m}"></option>`).join('');
       const optHtml = '<option value="">선택해 주세요</option>' + MEMBERS.map(m => `<option value="${m}">${m}</option>`).join('');
+      $('f-name').innerHTML = optHtml;
       $('f-guess').innerHTML = optHtml;
       $('f-picked').innerHTML = optHtml;
     }
@@ -2131,7 +2130,7 @@
       });
       $('btn-next-tab').addEventListener('click', () => {
         const name = $('f-name').value.trim();
-        if (!name || !MEMBERS.includes(name)) { shakeEl($('f-name')); return showToast('명단에 있는 11명 성함을 정확히 입력해 주세요'); }
+        if (!name || !MEMBERS.includes(name)) { shakeEl($('f-name')); return showToast('이름을 선택해 주세요'); }
         if (!$('f-fav-food').value.trim()) { shakeEl($('f-fav-food')); return showToast('선호 음식을 입력해 주세요'); }
         if (!$('f-fav-drink').value.trim()) { shakeEl($('f-fav-drink')); return showToast('선호 스타벅스 음료를 입력해 주세요'); }
         if (!$('f-guess').value) { shakeEl($('f-guess')); return showToast('예상 마니또를 선택해 주세요'); }
@@ -2203,7 +2202,7 @@
       $('survey-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = $('f-name').value.trim();
-        if (!name || !MEMBERS.includes(name)) { setSurveyStep(0); setTimeout(() => shakeEl($('f-name')), 150); return showToast('명단에 있는 11명 성함을 정확히 입력해 주세요'); }
+        if (!name || !MEMBERS.includes(name)) { setSurveyStep(0); setTimeout(() => shakeEl($('f-name')), 150); return showToast('이름을 선택해 주세요'); }
         if (!$('f-fav-food').value.trim()) { setSurveyStep(0); setTimeout(() => shakeEl($('f-fav-food')), 150); return showToast('선호 음식을 입력해 주세요'); }
         if (!$('f-fav-drink').value.trim()) { setSurveyStep(0); setTimeout(() => shakeEl($('f-fav-drink')), 150); return showToast('선호 스타벅스 음료를 입력해 주세요'); }
         if (!$('f-guess').value) { setSurveyStep(0); setTimeout(() => shakeEl($('f-guess')), 150); return showToast('예상 마니또를 선택해 주세요'); }
