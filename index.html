@@ -1063,7 +1063,7 @@
       </div>
       <div class="topbar-actions">
         <button type="button" class="icon-btn" id="btn-refresh" aria-label="새로고침"><span class="spin">↻</span></button>
-        <button type="button" class="icon-btn soft" id="btn-open-drawer">설정</button>
+        <button type="button" class="icon-btn soft hidden" id="btn-open-drawer">설정</button>
       </div>
     </header>
 
@@ -1322,15 +1322,15 @@
   <!-- Backdrop -->
   <div class="backdrop" id="backdrop"></div>
 
-  <!-- #11 Side Drawer (전성환 전용) -->
-  <aside class="drawer" id="admin-drawer" aria-label="설정 드로어">
+  <!-- #11 Side Drawer (관리자 전용 — 일반 참가자 비노출) -->
+  <aside class="drawer" id="admin-drawer" aria-label="관리자 설정">
     <div class="drawer-head">
-      <h3 class="drawer-title">설정 · 전성환 전용</h3>
+      <h3 class="drawer-title">관리자 설정</h3>
       <button type="button" class="icon-btn" id="btn-close-drawer">닫기</button>
     </div>
 
     <div id="admin-lock-screen" class="drawer-body">
-      <p class="hero-sub"><b>전성환</b>님 전용 관리 탭이에요.<br />4자리 PIN을 입력해 주세요.</p>
+      <p class="hero-sub">관리자 PIN을 입력해 주세요.</p>
       <!-- #20 OTP 4-Digit Input -->
       <div class="otp-row" id="otp-row">
         <input type="password" inputmode="numeric" maxlength="1" class="otp-box" data-otp="0" />
@@ -1339,7 +1339,6 @@
         <input type="password" inputmode="numeric" maxlength="1" class="otp-box" data-otp="3" />
       </div>
       <button type="button" class="btn-primary" id="btn-admin-unlock" style="height:48px;">열기</button>
-      <p class="helper" style="margin-top:12px;">기본 PIN: 1218 · 일반 참가자는 열 필요가 없어요.</p>
     </div>
 
     <div id="admin-panel" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0;">
@@ -1735,7 +1734,13 @@
       calcPreviewScore(); calcProgress();
     }
 
+    function canSeeAdminButton() {
+      const qs = new URLSearchParams(window.location.search);
+      return getCurrentUser() === '전성환' || qs.get('admin') === '1' || !!sessionStorage.getItem(ADMIN_PIN_SESSION_KEY);
+    }
+
     function renderAll() {
+      $('btn-open-drawer').classList.toggle('hidden', !canSeeAdminButton());
       const myRec = getMyResponse();
       if (myRec && !isEditingMode) {
         $('view-survey').classList.add('hidden');
