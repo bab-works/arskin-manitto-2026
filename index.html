@@ -2204,6 +2204,7 @@
       badgeEl.textContent = reqCount;
       badgeEl.classList.toggle('hidden', reqCount === 0);
       const myRec = getMyResponse();
+      $('f-guess').disabled = isEditingMode && !!(myRec && $('f-guess').value); // 예상 마니또는 수정 불가
       const live = isEventLive();
       if (myRec && !isEditingMode) {
         $('view-survey').classList.add('hidden');
