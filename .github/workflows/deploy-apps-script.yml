@@ -21,12 +21,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
       SCRIPT_ID: ${{ secrets.APPS_SCRIPT_ID }}
       DEPLOYMENT_ID: ${{ secrets.APPS_SCRIPT_DEPLOYMENT_ID }}
     steps:
       - name: 시크릿 확인
         id: check
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
         run: |
           if [ -z "$CLASPRC_JSON" ] || [ -z "$SCRIPT_ID" ] || [ -z "$DEPLOYMENT_ID" ]; then
             echo "::warning::Apps Script 시크릿 3개가 아직 없어서 배포를 건너뛰어요. README의 자동 배포 설정을 따라 등록해 주세요."
@@ -45,6 +46,8 @@ jobs:
 
       - name: clasp 설치와 로그인 정보 준비
         if: steps.check.outputs.ready == 'true'
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
         run: |
           npm install -g @google/clasp@2.4.2
           printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
@@ -58,7 +61,8 @@ jobs:
           clasp pull
           ls -la
 
-      - name: 안전장치 (웹 앱 설정과 파일 이름 확인)
+      - name: 안전장치 (웹 앱 설정, 파일 이름, 배포 ID 확인)
+        id: guard
         if: steps.check.outputs.ready == 'true'
         run: |
           cd /tmp/gas
@@ -67,21 +71,41 @@ jobs:
             echo "::error::appsscript.json에 webapp 설정이 없어요. 이번만 Apps Script 편집기에서 수동으로 배포해 주세요."
             exit 1
           fi
+          # 참가자가 로그인 없이 쓰는 앱이라, 실행: 나 / 액세스: 모든 사용자 설정이 아니면 멈춰요
+          if ! jq -e '.webapp.access == "ANYONE_ANONYMOUS" and .webapp.executeAs == "USER_DEPLOYING"' appsscript.json > /dev/null; then
+            echo "::error::웹 앱 설정이 '실행: 나 / 액세스: 모든 사용자'가 아니에요: $(jq -c '.webapp' appsscript.json)"
+            exit 1
+          fi
           # 서버 쪽 코드 파일이 Code.gs 하나일 때만 바꿔 넣어요. 다른 이름이면 함수가 두 번 정의될 수 있어요
           files=$(ls *.gs)
           if [ "$files" != "Code.gs" ]; then
             echo "::error::Apps Script 프로젝트의 코드 파일이 Code.gs 하나가 아니에요: $files"
             exit 1
           fi
+          # 코드를 올리기 전에, 배포 ID가 이 프로젝트의 버전 있는 배포(@HEAD 아님)인지 확인해요
+          before=$(clasp deployments | grep -F -- "- $DEPLOYMENT_ID @" | sed -nE 's/^- [^ ]+ @([0-9]+).*/\1/p')
+          if [ -z "$before" ]; then
+            echo "::error::APPS_SCRIPT_DEPLOYMENT_ID가 이 프로젝트의 웹 앱 배포가 아니에요(@HEAD 테스트 배포이거나 없는 ID)."
+            exit 1
+          fi
+          echo "지금 버전: $before"
+          echo "before=$before" >> "$GITHUB_OUTPUT"
 
       - name: 새 Code.gs 올리고 같은 URL로 새 버전 배포
         if: steps.check.outputs.ready == 'true'
+        env:
+          BEFORE: ${{ steps.guard.outputs.before }}
         run: |
           cp "$GITHUB_WORKSPACE/Code.gs" /tmp/gas/Code.gs
           cd /tmp/gas
           clasp push --force
           clasp deploy --deploymentId "$DEPLOYMENT_ID" --description "GitHub ${GITHUB_SHA::7}"
-          clasp deployments | grep -F "$DEPLOYMENT_ID"
+          after=$(clasp deployments | grep -F -- "- $DEPLOYMENT_ID @" | sed -nE 's/^- [^ ]+ @([0-9]+).*/\1/p')
+          if [ -z "$after" ] || [ "$after" -le "$BEFORE" ]; then
+            echo "::error::배포 버전이 올라가지 않았어요(전: $BEFORE, 후: ${after:-없음})."
+            exit 1
+          fi
+          echo "같은 웹 앱 URL에 새 버전 배포 완료: $BEFORE → $after" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: 로그인 정보 지우기
         if: always()

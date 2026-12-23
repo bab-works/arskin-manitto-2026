@@ -23,6 +23,7 @@
    npm install -g @google/clasp@2.4.2
    clasp login
    ```
+   로그인은 웹 앱을 배포한 구글 계정(스프레드시트 소유자)으로 해야 해요.
    로그인하면 내 사용자 폴더에 `.clasprc.json` 파일이 생겨요(윈도우: `C:\Users\내이름\.clasprc.json`).
 3. GitHub 저장소 **Settings → Secrets and variables → Actions → New repository secret**에서 3개를 등록해요.
    | 이름 | 넣을 값 |
@@ -30,7 +31,7 @@
    | `CLASPRC_JSON` | `.clasprc.json` 파일 내용 전체 |
    | `APPS_SCRIPT_ID` | Apps Script 편집기 → 프로젝트 설정 → 스크립트 ID |
    | `APPS_SCRIPT_DEPLOYMENT_ID` | 배포 → 배포 관리 → 지금 쓰는 웹 앱의 배포 ID |
-4. 저장소 **Actions → Apps Script 배포 → Run workflow**로 한 번 돌려서 초록색으로 끝나는지 확인해요.
+4. 저장소 **Actions → Apps Script 배포 → Run workflow**로 한 번 돌려서 초록색으로 끝나는지 확인해요. 이 메뉴는 워크플로 파일이 `main`에 머지된 뒤에만 보여요. 돌리면 바로 실제 웹 앱에 배포돼요.
 
 > `.clasprc.json`은 내 구글 계정으로 Apps Script를 고칠 수 있는 열쇠예요. 시크릿에만 넣고, 다른 곳에 붙여 넣거나 공유하지 마세요.
 > 워크플로는 웹 앱 설정이 없거나 코드 파일이 `Code.gs` 하나가 아니면 배포하지 않고 멈춰요. 그때는 편집기에서 수동으로 배포해요.
