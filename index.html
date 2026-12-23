@@ -194,6 +194,36 @@
       margin-top: -12px;
     }
 
+    /* 대기 화면 반응형: 낮은 화면은 스크롤, MC 바가 있으면 그 높이만큼 위로 */
+    .waiting-wrap {
+      justify-content: flex-start;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+    .waiting-wrap > * { flex-shrink: 0; }
+    .waiting-wrap > :first-child { margin-top: auto; }
+    .waiting-title, .waiting-sub { max-width: 100%; word-break: keep-all; overflow-wrap: anywhere; }
+    body.live-mini .waiting-wrap {
+      padding-bottom: calc(80px + var(--safe-bottom));
+      background-position: center bottom 62px;
+    }
+    body.waiting-locked .topbar {
+      padding-left: max(18px, calc((100vw - 480px) / 2 + 18px));
+      padding-right: max(18px, calc((100vw - 480px) / 2 + 18px));
+    }
+    @media (max-width: 350px) {
+      .waiting-wrap { padding-left: 14px; padding-right: 14px; }
+      .waiting-title { font-size: 22px; }
+      .waiting-sub { font-size: 12.5px; }
+    }
+    @media (max-height: 600px) {
+      .waiting-title { font-size: 22px; margin-bottom: 4px; }
+      .waiting-sub { margin-bottom: 10px; }
+      .countdown-grid { padding: 8px 18px; margin-bottom: 10px; }
+    }
+
     /* #05 Sticky Glass Header */
     .ptr-indicator {
       height: 0;
