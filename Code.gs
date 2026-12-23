@@ -151,9 +151,9 @@ function handleSubmit_(body) {
     throw new Error('이미 제출 완료된 이름입니다. 수정이 필요하면 전성환님께 임시 수정 권한을 요청해 주세요.');
   }
 
-  // 담당 마니또는 한 번 제출하면 수정 권한이 있어도 바꿀 수 없음
-  const picked = String((existing && existing.pickedManitto) || body.pickedManitto || '').trim();
-  const guess = String(body.guessMyManitto || '').trim();
+  const picked = String(body.pickedManitto || '').trim();
+  // 예상(추측) 마니또는 한 번 제출하면 수정 권한이 있어도 바꿀 수 없음
+  const guess = String((existing && existing.guessMyManitto) || body.guessMyManitto || '').trim();
   if (picked && !inList(picked)) throw new Error('담당 마니또 이름을 다시 선택해 주세요.');
   if (picked === name) throw new Error('본인은 담당 마니또로 고를 수 없어요.');
   if (guess && !inList(guess)) throw new Error('예상 마니또 이름을 다시 선택해 주세요.');
