@@ -13,7 +13,7 @@
 const SHEET_RESPONSES = 'responses';
 const SHEET_CONFIG = 'config';
 const DRIVE_FOLDER_NAME = '아르스킨_마니또_파파라치';
-const API_VERSION = '2026-12-23b';
+const API_VERSION = '2026-12-23c';
 const STATE_CACHE_KEY = 'state_v2';
 
 const MEMBERS = [
@@ -151,7 +151,8 @@ function handleSubmit_(body) {
     throw new Error('이미 제출 완료된 이름입니다. 수정이 필요하면 전성환님께 임시 수정 권한을 요청해 주세요.');
   }
 
-  const picked = String(body.pickedManitto || '').trim();
+  // 담당 마니또는 한 번 제출하면 수정 권한이 있어도 바꿀 수 없음
+  const picked = String((existing && existing.pickedManitto) || body.pickedManitto || '').trim();
   const guess = String(body.guessMyManitto || '').trim();
   if (picked && !inList(picked)) throw new Error('담당 마니또 이름을 다시 선택해 주세요.');
   if (picked === name) throw new Error('본인은 담당 마니또로 고를 수 없어요.');
