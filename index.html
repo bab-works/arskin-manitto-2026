@@ -1419,7 +1419,7 @@
     <main id="view-waiting" class="view hidden">
       <div class="waiting-wrap">
         <div class="waiting-pill" id="waiting-pill">제출 완료 · 응답 잠금</div>
-        <h1 class="waiting-title" id="waiting-title">21시 30분, 라이브로 함께 열어요</h1>
+        <h1 class="waiting-title" id="waiting-title">21시, 라이브로 함께 열어요</h1>
         <p class="waiting-sub">12월 23일(수) 아르스킨 연말 회식<br />MC가 행사를 시작하면 모두의 화면이 동시에 열려요.</p>
         <div class="countdown-grid" aria-live="polite">
           <div class="cd-box"><div class="cd-num" id="cd-h">00</div><div class="cd-lbl">시간</div></div>
@@ -1770,7 +1770,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyDZ-wl7Ybdz5LvLPJc1sWEOoB5QYn6OlM3zyMVW_Xi1y8vXYDcjEu9crQKw5MGV1V8/exec";
-    const OPEN_AT_MS = new Date('2026-12-23T20:00:00+09:00').getTime();
+    const OPEN_AT_MS = new Date('2026-12-23T21:00:00+09:00').getTime();
     let countdownTimer = null;
     let clockOffset = -Infinity;   // 서버시각 - 기기시각 (여러 번 받은 값 중 최댓값)
     let failStreak = 0;
